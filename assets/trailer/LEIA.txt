@@ -1,3 +1,7 @@
-Coloque aqui as 7 ilustrações do trailer feitas no Leonardo, com estes nomes:
-clima_romance.png, clima_suspense.png, clima_bastidores.png,
-twist_ceia.png, twist_carta.png, twist_cachorros.png, encerramento.png
+Aqui ficam as 17 ilustrações originais do trailer, feitas no Leonardo (.jpg):
+clima-...   abertura de cada gênero
+virada-...  a reviravolta
+fim-...     o desfecho de cada um dos 9 filmes
+final-direcao  a Rayh na cadeira de direção
+
+O jogo usa as versões leves da pasta "jogo", geradas por arte-base/arte_estudio.py.

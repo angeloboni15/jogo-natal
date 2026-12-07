@@ -14,3 +14,7 @@ assets/tiles/serene-village/*
 !assets/tiles/serene-village/Animated stuff/
 assets/tiles/serene-village/Animated stuff/*
 !assets/tiles/serene-village/Animated stuff/*_16x16.png
+
+# ilustrações originais do trailer (o jogo usa as versões leves de assets/trailer/jogo)
+assets/trailer/*.jpg
+assets/trailer/*.png

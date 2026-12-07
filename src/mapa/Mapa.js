@@ -88,7 +88,7 @@ export class Mapa extends Phaser.Scene {
       texto(this, 0, 0, '!', 13, { color: CORES.vermelho, fontStyle: '600' }).setOrigin(0.5),
     ]).setDepth(9600).setVisible(false);
 
-    const cam = this.cameras.main.setZoom(zoom).fadeIn(400, 35, 38, 74);
+    const cam = this.cameras.main.setOrigin(0.5).setZoom(zoom).fadeIn(400, 35, 38, 74);
     if (centro) cam.centerOn(centro.x, centro.y);
     else cam.setBounds(0, 0, this.larg, this.alt).startFollow(this.ela, false, 1, 1, 0, 8);
 
@@ -138,6 +138,26 @@ export class Mapa extends Phaser.Scene {
 
   /** Fala que pode ser esperada com await. */
   dizer(conversa) { return new Promise((ok) => { this.falar(conversa, ok); }); }
+
+  esperar(ms) { return new Promise((ok) => { this.time.delayedCall(ms, ok); }); }
+
+  /** Abre um minigame por cima do mapa, que fica pausado. Devolve o resultado dele. Depois, chamar voltar(). */
+  jogar(cena, dados = {}) {
+    if (!this.scene.isPaused()) {
+      this.guardar();
+      this.ela.setVelocity(0, 0);
+      this.ui.scene.sleep();
+      this.scene.pause();
+    }
+    return new Promise((ok) => { this.scene.launch(cena, { ...dados, aoTerminar: ok }); });
+  }
+
+  /** Volta do minigame para o mapa. */
+  voltar() {
+    this.ui.scene.wake();
+    this.scene.resume();
+    return this.esperar(300);
+  }
 
   guardar() {
     if (this.saindo) return;

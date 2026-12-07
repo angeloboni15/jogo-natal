@@ -304,7 +304,7 @@ export class Vila extends Mapa {
     const LESTE = [[{ x: 262, y: 250 }, { x: 440, y: 248 }, { x: 470, y: 222 }], { x: -40, y: 0 }];
     const fecha = (conversa, dx, dy) => () => this.falar(conversa, () => this.ela.setPosition(this.ela.x + dx, this.ela.y + dy));
     this.porta(0, 170, 14, 90, 'esquerda', vigiada(...OESTE, () => this.irPara('Pomar', 'leste')));
-    this.porta(260, 0, 110, 26, 'cima', vigiada(...NORTE, fecha(t.fechadoEstudio, 0, 8)));
+    this.porta(260, 0, 110, 26, 'cima', vigiada(...NORTE, () => this.irPara('Estudio', 'sul')));
     this.porta(626, 170, 14, 90, 'direita', vigiada(...LESTE, fecha(t.fechadoAcademia, -8, 0)));
     for (const [peca, x, y, conversa] of [['placaEsquerda', 44, 176, t.placaPomar], ['placa', 348, 46, t.placaEstudio], ['placaDireita', 580, 176, t.placaAcademia]]) {
       this.colocar(peca, x, y);

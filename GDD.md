@@ -258,15 +258,23 @@ Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas ap
 >
 > **Não:** Tudo bem. A cadeira fica te esperando.
 
-**Mecânica principal (mini-trailer, 3 × 3 = 9 combinações):** na cadeira de direção, ela escolhe 1 opção em cada etapa. O jogo monta um trailer de 3 slides.
+**Mecânica principal (teaser, 3 × 3 = 9 filmes):** ela escolhe o clima e a reviravolta. Cada par é um **filme diferente, com fio condutor** (pedido do Angelo, 07/12: a primeira versão ficou desconexa). Os textos estão em `src/data/textos.js` (`trailer.roteiros`).
 
-| Etapa | Opção A | Opção B | Opção C |
+| Clima | Sumiço da ceia | A carta | Os cachorros |
 |---|---|---|---|
-| 1. Clima / gênero (slide 1) | **Comédia romântica:** "Dezembro. Neve. Duas pessoas fingindo que não estão reparando uma na outra." | **Suspense:** "Alguém entrou na vila de madrugada. E deixou pistas demais pra ser coincidência." | **Bastidores:** "Faltam 10 minutos pra estreia e ninguém sabe onde está o roteiro." |
-| 2. Plot twist (slide 2) | **Sumiço da ceia:** "Justo hoje, todas as sobremesas sumiram da mesa." | **A carta:** "Um envelope lacrado muda completamente o final da história." | **Invasão fofa:** "O set foi oficialmente tomado por três cachorros sem crachá." |
-| 3. Encerramento (slide 3, fixo) | "Direção: [Nome dela]. (Qualquer semelhança com a realidade não é coincidência.)" | | |
+| **Comédia romântica** | *A Última Fatia:* dois tímidos viram suspeitos debaixo da mesa e dividem a última fatia. | *Do Seu Lado:* ela procura o inverno todo quem escreveu a carta, e ele estava bem ali, do lado. | *Operação Cupido:* os cachorros cansam de esperar e amarram os dois com as coleiras. |
+| **Suspense** | *Farelos:* a trilha de farelos leva a uma mesa posta para dois na floresta. | *O Cara do Capuz:* é a história do próprio jogo. "Ela acha que está assistindo a um filme." | *Faro Fino:* três cachorros detetives encurralam o suspeito, que tinha petisco no bolso. |
+| **Bastidores** | *Corta!:* o roteiro perdido estava dentro do panetone. | *Improviso:* o roteiro que chega tem uma frase só, "Fala do seu jeito." | *Sem Crachá:* os cachorros invadem o set e terminam no tapete vermelho. |
 
-**Apresentação do trailer:** tela preta com barras de cinema; ilustração (Leonardo) com zoom lento; texto aparecendo letra por letra; ~4 s por slide; som de projetor. No fim, botão "Assistir de novo". São 7 ilustrações no total (3 + 3 + 1).
+Estrutura de cada teaser: 2 planos de abertura, 1 de virada, 2 de desfecho, título com chamada e "Direção: Rayh. Qualquer semelhança com a realidade não é coincidência."
+
+**Dirigir de verdade (mesmo espírito da cozinha):** entre as escolhas ela põe a mão na massa. Ordem: escolher o clima → puxar a claquete com força → filmar (arrastar a câmera e manter a estrela no quadro, espantando o Doguinho quando ele entra na frente) → escolher a virada → montar (cortar o filme bem na linha) → exibição. Errar só repete o gesto. Depois da missão, a cadeira deixa dirigir outro teaser e a Editora deixa rever o último.
+
+**Visual:** estúdio de madeira inspirado na ilustração da Rayh na cadeira de direção. A arte sai de `arte-base/arte_estudio.py`, que também gera as versões leves das ilustrações em `assets/trailer/jogo`.
+
+**Apresentação do trailer:** contagem 3-2-1 de filme antigo, barras de cinema, câmera passeando pela ilustração, texto letra por letra. Cada gênero tem ritmo próprio: romance calmo com neve, suspense escuro e lento, bastidores rápido com câmera na mão. No fim, botão "Assistir de novo". Som de projetor na Etapa 6.
+
+**Ilustrações:** 17, em `assets/trailer` (3 de clima, 4 de virada, 9 de desfecho e a da direção). Os movimentos de câmera de cada filme estão em `src/cinema/planos.js`.
 
 **Recompensa:** 2º fragmento da chave, depois da exibição.
 
@@ -393,7 +401,7 @@ O Claude avisa o Angelo no começo de cada etapa do que ela precisa, e de novo q
 - [x] **Link da playlist** no Spotify, para o rádio da casa (está na seção 7).
 - [x] **Falas dos moradores da vila:** conversa leve de Natal, em `src/data/textos.js`.
 - [x] **Cor do HB20:** o de verdade é branco, mas o desenho prata fica como está (decisão do Angelo).
-- [ ] **7 ilustrações do trailer** no Leonardo AI (Etapa 4, até 14/12).
+- [x] **7 ilustrações do trailer** no Leonardo AI (em `assets/trailer`).
 - [ ] **Texto da carta** (Etapa 6, até 18/12).
 - [ ] **5 faixas do Suno** e **ilustração de fundo da tela final** (Etapa 6, até 18/12).
 - [ ] **Celular Android** para o teste final (Etapa 7, 21/12).

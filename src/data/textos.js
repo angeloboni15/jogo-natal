@@ -31,6 +31,8 @@ export const TEXTOS = {
     pizzaiolo: 'Fale com o Pizzaiolo',
     ingredientes: 'Ingredientes: {n}/4',
     entregar: 'Leve tudo pro Pizzaiolo',
+    diretor: 'Fale com o Diretor',
+    cadeira: 'Sente na cadeira de direção',
   },
 
   abertura: {
@@ -117,7 +119,6 @@ export const TEXTOS = {
     placaEstudio: { nome: 'Placa', falas: ['Estúdio, ao norte.'] },
     placaAcademia: { nome: 'Placa', falas: ['Academia, a leste.'] },
     // Provisório: cada aviso sai quando o mundo ficar pronto.
-    fechadoEstudio: { nome: '', falas: ['A neve fechou o caminho do estúdio. (Este mundo chega na Etapa 4.)'] },
     fechadoAcademia: { nome: '', falas: ['A neve fechou o caminho da academia. (Este mundo chega na Etapa 5.)'] },
   },
 
@@ -182,6 +183,183 @@ export const TEXTOS = {
     reclama: { nome: 'Pizzaiolo', falas: ['Opa! O pedido dizia bem claro: sem açúcar. Tenta de novo?'] },
     // comentário final, conforme os tropeços no caminho
     notas: ['Nota 10! Nem eu faço assim.', 'Ficou uma delícia!', 'Com cara de caseira. Adorei!'],
+  },
+
+  // Mundo do Cinema
+  estudio: {
+    pedido: {
+      nome: 'Diretor',
+      falas: [
+        'Você tem cara de quem entende de cinema. Preciso de alguém pra dirigir o teaser do nosso filme de Natal.',
+        'Um cara de capuz deixou uma coisa aqui pra quem topasse. Me ajuda?',
+      ],
+    },
+    aceitou: { nome: 'Diretor', falas: ['Senta na cadeira de direção.'] },
+    recusou: { nome: 'Diretor', falas: ['Tudo bem. A cadeira fica te esperando.'] },
+    fim: { nome: 'Diretor', falas: ['Que teaser! Você leva jeito. Toma, isso é seu.'] },
+    depois: { nome: 'Diretor', falas: ['O estúdio inteiro já viu o seu teaser. Teve gente que pediu bis.'] },
+    cadeira: { nome: 'Cadeira de direção', falas: ['Está vazia. Melhor falar com o Diretor antes de sentar.'] },
+    outro: { nome: 'Cadeira de direção', falas: ['Quer dirigir outro teaser?'] },
+    cinegrafista: {
+      nome: 'Cinegrafista',
+      falas: ['Faz três horas que o cachorro não sai da frente da câmera.', 'A gente desistiu e colocou ele no elenco.'],
+    },
+    figurinista: {
+      nome: 'Figurinista',
+      falas: ['Tenho roupa de Papai Noel, de duende e de rena.', 'Essa sua camisa xadrez já está perfeita pro filme. Nem mexe.'],
+    },
+    editora: { nome: 'Editora', falas: ['Quando o teaser ficar pronto, ele passa por aqui. Já fiz até pipoca.'] },
+    rever: { nome: 'Editora', falas: ['O seu teaser está aqui, guardadinho. Quer assistir de novo?'] },
+    arvore: { nome: 'Árvore de papelão', falas: ['De frente, é uma árvore de Natal. De lado, é um papelão.'] },
+    claquete: { nome: 'Claquete', falas: ['Cena 1, tomada 47. O motivo das outras 46 está escrito embaixo: "cachorro".'] },
+    lanche: { nome: 'Mesa do lanche', falas: ['Chocolate quente, panetone e biscoito. Cinema é coisa séria.'] },
+  },
+
+  // Dirigindo o teaser
+  filmagem: {
+    escolhaClima: 'Qual é o clima do filme?',
+    escolhaVirada: 'E qual é a reviravolta?',
+    claquete: 'Puxe a claquete pra baixo, com força!',
+    maisForte: 'Mais força! Quero ouvir o barulho',
+    direcao: 'Direção', filme: 'Filme de Natal', cena: 'Cena 1', tomada: 'Tomada 48',
+    acao: 'AÇÃO!',
+    filmar: 'Arraste a câmera e siga a estrela',
+    rec: 'REC',
+    doguinho: 'O Doguinho! Toque nele pra ele sair',
+    corta: 'Corta! Ficou lindo!',
+    montar: 'Toque pra cortar bem na linha',
+    foraDaLinha: 'Fora da linha!',
+    cartaz: 'O filme vai se chamar...',
+    pronto: 'Teaser pronto! Apaguem as luzes...',
+  },
+
+  // O teaser: 3 climas x 3 viradas = 9 filmes diferentes.
+  trailer: {
+    clima: { romance: 'Comédia romântica', suspense: 'Suspense', bastidores: 'Bastidores' },
+    apresenta: 'A Vila Filmes apresenta',
+    estreia: 'Neste Natal, num estúdio perto de você',
+    direcao: 'Direção: {nome}.',
+    semelhanca: 'Qualquer semelhança com a realidade não é coincidência.',
+    deNovo: 'Assistir de novo',
+    continuar: 'Continuar',
+
+    // pitch: o que aparece no cartaz da reviravolta. falas: uma por plano (2 de abertura, 1 de virada, 2 de desfecho).
+    roteiros: {
+      romance: {
+        ceia: {
+          pitch: 'Sobrou só uma fatia',
+          titulo: 'A Última Fatia',
+          chamada: 'Uma história de amor com recheio.',
+          falas: [
+            'Ele nunca puxou assunto.',
+            'Ela nunca olhou pro lado.',
+            'Até que, na noite da ceia, todas as sobremesas sumiram.',
+            'Sobrou uma fatia. E dois suspeitos debaixo da mesa.',
+            '"Se você não contar, eu divido."',
+          ],
+        },
+        carta: {
+          pitch: 'Chega uma carta sem nome',
+          titulo: 'Do Seu Lado',
+          chamada: 'Tem gente que fala pouco. E escreve muito.',
+          falas: [
+            'Todo dia, o mesmo banco.',
+            'Todo dia, a mesma falta de coragem.',
+            'Então apareceu uma carta. Sem nome. Sem remetente.',
+            'Ela passou o inverno inteiro procurando quem escreveu.',
+            'Ele passou o inverno inteiro bem ali, do lado.',
+          ],
+        },
+        cachorros: {
+          pitch: 'Três cachorros têm um plano',
+          titulo: 'Operação Cupido',
+          chamada: 'Eles não mordem. Eles juntam.',
+          falas: [
+            'Duas pessoas. Um banco. Nenhuma palavra.',
+            'Já fazia três invernos.',
+            'Os cachorros cansaram de esperar.',
+            'O plano era simples: três coleiras e muita correria.',
+            'O nó, até hoje, ninguém conseguiu desfazer.',
+          ],
+        },
+      },
+      suspense: {
+        ceia: {
+          pitch: 'Uma trilha de farelos',
+          titulo: 'Farelos',
+          chamada: 'Siga a trilha. Leve um garfo.',
+          falas: [
+            'Meia-noite. Alguém anda pela vila.',
+            'Ninguém sabe o nome. Ninguém viu o rosto.',
+            'De manhã, não sobrou uma sobremesa.',
+            'Só uma trilha de farelos, entrando na floresta.',
+            'E, no fim dela, uma mesa posta. Pra dois.',
+          ],
+        },
+        carta: {
+          pitch: 'Ele deixou uma carta trancada',
+          titulo: 'O Cara do Capuz',
+          chamada: 'Baseado em fatos que ainda estão acontecendo.',
+          falas: [
+            'Ele veio de madrugada.',
+            'Entrou na vila. Não levou nada.',
+            'Deixou uma carta. E trancou.',
+            'Três pistas espalhadas. Só uma pessoa capaz de juntar.',
+            'Ela acha que está assistindo a um filme.',
+          ],
+        },
+        cachorros: {
+          pitch: 'Três detetives de quatro patas',
+          titulo: 'Faro Fino',
+          chamada: 'Caso encerrado. De barriga pra cima.',
+          falas: [
+            'Um vulto na neve.',
+            'Uma vila inteira de porta trancada.',
+            'E os três melhores detetives que o orçamento permitiu.',
+            'Eles seguiram cada pegada, até encurralar o suspeito.',
+            'Ele confessou tudo: tinha petisco no bolso.',
+          ],
+        },
+      },
+      bastidores: {
+        ceia: {
+          pitch: 'Comeram o cenário',
+          titulo: 'Corta!',
+          chamada: 'Nunca uma fatia salvou tanta gente.',
+          falas: [
+            'Dez minutos pra estreia.',
+            'O roteiro sumiu.',
+            'E alguém comeu a ceia do cenário.',
+            'Sobrou um panetone. E uma equipe inteira de suspeitos.',
+            'O roteiro estava no recheio.',
+          ],
+        },
+        carta: {
+          pitch: 'O roteiro tem uma frase só',
+          titulo: 'Improviso',
+          chamada: 'As melhores falas não estavam escritas.',
+          falas: [
+            'Dez minutos pra estreia. Nenhum roteiro.',
+            'Ninguém no estúdio sabia o que dizer.',
+            'Aí chegou um envelope. Dentro, uma frase só.',
+            '"Fala do seu jeito."',
+            'Ela largou o papel. E o estúdio inteiro parou pra ouvir.',
+          ],
+        },
+        cachorros: {
+          pitch: 'O elenco late',
+          titulo: 'Sem Crachá',
+          chamada: 'O elenco trabalhou por petisco.',
+          falas: [
+            'Um roteiro perdido.',
+            'Um elenco em fuga.',
+            'E três cachorros que entraram sem crachá.',
+            'Ninguém conseguiu tirar eles da frente da câmera.',
+            'Na estreia, ninguém conseguiu tirar do tapete vermelho.',
+          ],
+        },
+      },
+    },
   },
 
   chave: {

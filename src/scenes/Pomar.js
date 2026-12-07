@@ -166,21 +166,14 @@ export class Pomar extends Mapa {
   }
 
   // ------------------------------------------------------------ cozinha e recompensa
-  cozinhar() {
-    this.guardar();
-    this.ela.setVelocity(0, 0);
-    this.scene.launch('Cozinha', { aoTerminar: () => this.voltarDaCozinha() });
-    this.ui.scene.sleep();
-    this.scene.pause();
-  }
-
-  voltarDaCozinha() {
-    this.ui.scene.wake();
-    this.scene.resume();
+  async cozinhar() {
+    await this.jogar('Cozinha');
     // Salva já: se ela fechar o jogo agora, o pedaço continua garantido.
     estado.fragmentos.push('maracuja');
     estado.itens = [];
     salvar();
-    this.time.delayedCall(300, () => this.falar(TEXTOS.pomar.fim, () => this.ui.mostrarFragmento('maracuja', () => this.guardar())));
+    await this.voltar();
+    await this.dizer(TEXTOS.pomar.fim);
+    this.ui.mostrarFragmento('maracuja', () => this.guardar());
   }
 }

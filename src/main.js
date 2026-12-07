@@ -9,6 +9,9 @@ import { Vila } from './scenes/Vila.js';
 import { Casa } from './scenes/Casa.js';
 import { Pomar } from './scenes/Pomar.js';
 import { Cozinha } from './scenes/Cozinha.js';
+import { Estudio } from './scenes/Estudio.js';
+import { Filmagem } from './scenes/Filmagem.js';
+import { Trailer } from './scenes/Trailer.js';
 import { Interface } from './scenes/Interface.js';
 
 carregar();
@@ -32,7 +35,7 @@ window.jogo = new Phaser.Game({
   // Ouve a tela inteira, para o joystick funcionar também nas faixas ao lado do desenho.
   input: { activePointers: 3, windowEvents: false, touch: { target: 'jogo' }, mouse: { target: 'jogo' } },
   physics: { default: 'arcade', arcade: { debug: false } },
-  scene: [Boot, Titulo, Abertura, Vila, Casa, Pomar, Interface, Cozinha],
+  scene: [Boot, Titulo, Abertura, Vila, Casa, Pomar, Estudio, Interface, Cozinha, Filmagem, Trailer],
 });
 
 // Ao girar o celular ou entrar em tela cheia, o Phaser às vezes fica com o tamanho antigo.

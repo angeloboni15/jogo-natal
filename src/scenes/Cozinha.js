@@ -1,8 +1,8 @@
-import { CORES, LARGURA, ZOOM, cameraFixa, texto } from '../config.js';
+import { CORES, LARGURA, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { criarHalo } from '../mapa/clima.js';
 import { criarBotao } from '../ui/Botao.js';
-import { Dialogo } from '../ui/Dialogo.js';
+import { MiniJogo } from '../minijogo/MiniJogo.js';
 import { abrirMassa, assar, cortar, distribuir, encher, espalhar, mexer } from '../cozinha/gestos.js';
 
 const T = TEXTOS.cozinha;
@@ -11,24 +11,18 @@ const NA_MESA = ['cobertura', 'maracuja', 'massa'];       // ordem em que aparec
 const L = 80, A = 72;
 
 /** Minigame do Pizzaiolo: monta a pizza, assa e faz o suco (sem açúcar). Cada passo é um gesto em cozinha/gestos.js. */
-export class Cozinha extends Phaser.Scene {
+export class Cozinha extends MiniJogo {
   constructor() { super('Cozinha'); }
 
-  init({ aoTerminar }) {
-    this.aoTerminar = aoTerminar;
-    this.tropecos = 0;
+  init(dados) {
+    super.init(dados);
     this.feitos = [];
   }
 
   create() {
-    cameraFixa(this);
     this.desenharFundo();
     this.prepararPizza();
-    this.faixa = this.add.graphics().setDepth(40);
-    this.aviso = texto(this, LARGURA / 2, 24, '', 18, { fontStyle: '600' }).setOrigin(0.5).setDepth(41);
-    this.dialogo = new Dialogo(this);
-    this.input.keyboard.on('keydown-SPACE', () => this.dialogo.avancar());
-    this.cameras.main.fadeIn(350, 35, 38, 74);
+    this.preparar();
     this.cozinhar();
   }
 
@@ -120,30 +114,6 @@ export class Cozinha extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------- ajudantes dos gestos
-  avisar(frase, instrucao = true) {
-    if (instrucao) this.instrucao = frase;
-    this.aviso.setText(frase);
-    const l = this.aviso.width + 36;
-    this.faixa.clear().fillStyle(CORES.nTinta, 0.88).fillRoundedRect((LARGURA - l) / 2, 8, l, 32, 8);
-    this.tweens.killTweensOf(this.aviso);
-    this.aviso.setScale(0.85);
-    this.tweens.add({ targets: this.aviso, scale: 1, duration: 200, ease: 'Back.out' });
-  }
-
-  /** Errou um gesto: avisa, balança a tela e segue o jogo. Logo depois, a instrução volta. */
-  tropecar(frase) {
-    this.tropecos += 1;
-    this.avisar(frase, false);
-    this.time.delayedCall(1400, () => { if (this.aviso.text === frase) this.avisar(this.instrucao); });
-    this.cameras.main.shake(140, 0.004);
-  }
-
-  esperar(ms) { return new Promise((ok) => { this.time.delayedCall(ms, ok); }); }
-
-  mover(alvo, para) { return new Promise((ok) => { this.tweens.add({ targets: alvo, ...para, onComplete: ok }); }); }
-
-  pular(alvo) { this.tweens.add({ targets: alvo, scaleY: alvo.scaleY * 1.08, duration: 110, yoyo: true }); }
-
   focarPizza() { return this.mover(this.pizza, { x: 220, y: 156, scale: 2.4, duration: 350, ease: 'Quad.out' }); }
 
   async comemorar() {
@@ -156,51 +126,6 @@ export class Cozinha extends Phaser.Scene {
   soltarVapor(cor = 0xffffff) {
     const v = this.add.circle(this.pizza.x + Phaser.Math.Between(-36, 36), this.pizza.y - 10, 4, cor, 0.55).setDepth(12);
     this.tweens.add({ targets: v, y: v.y - 50, scale: 2, alpha: 0, duration: 1300, onComplete: () => v.destroy() });
-  }
-
-  /** Barrinha de progresso, embaixo do aviso. */
-  criarBarra() {
-    const g = this.add.graphics().setDepth(40);
-    const mostrar = (v) => {
-      g.clear().fillStyle(CORES.nTinta).fillRoundedRect(158, 44, 164, 12, 5);
-      g.fillStyle(0xfff6dc).fillRect(161, 47, 158, 6);
-      g.fillStyle(0x62d84e).fillRect(161, 47, 158 * Phaser.Math.Clamp(v, 0, 1), 6);
-    };
-    mostrar(0);
-    return { mostrar, destroy: () => g.destroy() };
-  }
-
-  /** Ouve o dedo (ou o mouse), já nas medidas da tela do jogo. Devolve a função que para de ouvir. */
-  ouvir({ descer, mover, subir }) {
-    let dedo = null, ux = 0, uy = 0;
-    const dados = (p, apertado) => {
-      const x = p.x / ZOOM, y = p.y / ZOOM;
-      const d = { x, y, dx: x - ux, dy: y - uy, apertado };
-      ux = x;
-      uy = y;
-      return d;
-    };
-    const aoDescer = (p) => {
-      if (dedo !== null) return;
-      dedo = p.id;
-      ux = p.x / ZOOM;
-      uy = p.y / ZOOM;
-      descer?.(dados(p, true));
-    };
-    const aoMover = (p) => { if (dedo === null || p.id === dedo) mover?.(dados(p, dedo !== null)); };
-    const aoSubir = (p) => { if (p.id === dedo) { dedo = null; subir?.(dados(p, false)); } };
-    const i = this.input;
-    i.on('pointerdown', aoDescer).on('pointerdownoutside', aoDescer).on('pointermove', aoMover).on('pointerup', aoSubir).on('pointerupoutside', aoSubir);
-    return () => {
-      i.off('pointerdown', aoDescer).off('pointerdownoutside', aoDescer).off('pointermove', aoMover).off('pointerup', aoSubir).off('pointerupoutside', aoSubir);
-    };
-  }
-
-  /** Roda a função em todo quadro, com o tempo que passou. Devolve a função que para. */
-  aCadaQuadro(fn) {
-    const f = (_, delta) => fn(delta);
-    this.events.on('update', f);
-    return () => this.events.off('update', f);
   }
 
   // ---------------------------------------------------------------- escolher o próximo ingrediente
@@ -274,10 +199,6 @@ export class Cozinha extends Phaser.Scene {
       this.tweens.add({ targets: alvo, y: alvo.y - 10, duration: 220, yoyo: true, repeat: 2, ease: 'Quad.out' });
     }
     await this.esperar(2200);
-    this.cameras.main.fadeOut(350, 35, 38, 74);
-    this.cameras.main.once('camerafadeoutcomplete', () => {
-      this.scene.stop();
-      this.aoTerminar();
-    });
+    this.sair();
   }
 }

@@ -4,6 +4,7 @@ const QUENTE = 0xffe2a8;
 export const AMANHECER = [178, 182, 222];
 export const NOITE = [84, 92, 150];
 export const DOURADO = [255, 238, 200];
+export const ESTUDIO = [184, 158, 160];
 export const DENTRO_DE_CASA = [196, 178, 178];
 export const COR_DAS_LUZES = [0xff8a70, 0xffdc70, 0x8ad8ff, 0xffa8d4];   // vermelha, amarela, azul, rosa
 const DEGRAUS = 12;       // o brilho cai em degraus, para combinar com o pixel art

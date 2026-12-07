@@ -1,20 +1,13 @@
-import { CORES, LARGURA, ALTURA, cameraFixa } from '../config.js';
+import { mostrarCarga } from '../ui/Carga.js';
 
-const MORADORES = ['pizzaiolo', 'trufeira', 'carteiro', 'vovo', 'cantor', 'chocolate', 'doceiro', 'luzes', 'menino', 'vizinho'];
+const MORADORES = ['diretor', 'cinegrafista', 'editora', 'figurinista', 'pizzaiolo', 'trufeira', 'carteiro', 'vovo', 'cantor', 'chocolate', 'doceiro', 'luzes', 'menino', 'vizinho'];
 
-/** Carrega as imagens, com uma barrinha de progresso, e cria as animações. */
+/** Carrega as imagens e cria as animações. */
 export class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
 
   preload() {
-    cameraFixa(this);
-    const barra = this.add.graphics();
-    this.load.on('progress', (p) => {
-      barra.clear();
-      barra.lineStyle(2, CORES.nCreme).strokeRoundedRect(LARGURA / 2 - 72, ALTURA / 2 - 7, 144, 14, 5);
-      barra.fillStyle(CORES.nVermelho).fillRect(LARGURA / 2 - 68, ALTURA / 2 - 3, 136 * p, 6);
-    });
-
+    mostrarCarga(this);
     this.load.image('vila', 'assets/tiles/inverno/Serene_Village_inverno_16x16.png');
     this.load.spritesheet('ela', 'assets/sprites/protagonista.png', { frameWidth: 16, frameHeight: 24 });
     this.load.spritesheet('hachi', 'assets/sprites/hachi.png', { frameWidth: 20, frameHeight: 15 });
@@ -32,6 +25,14 @@ export class Boot extends Phaser.Scene {
     }
     for (const n of [...MORADORES, 'capuz', 'carteiro_anda']) this.load.spritesheet(n, `assets/sprites/${n}.png`, { frameWidth: 16, frameHeight: 24 });
     for (const n of ['cama', 'radio', 'losango']) this.load.image(n, `assets/casa/${n}.png`);
+    // Mundo do Cinema
+    this.load.image('estudio-fundo', 'assets/estudio/fundo.png');
+    for (const n of ['refletor', 'cadeira', 'claquete_pe', 'arvore_papelao', 'casa_papelao', 'biscoitos', 'arara', 'caixas', 'lanche', 'claquete_base', 'claquete_braco']) {
+      this.load.image(n, `assets/estudio/${n}.png`);
+    }
+    for (const [n, frameWidth, frameHeight] of [['camera', 34, 52], ['ilha', 72, 48], ['tesoura', 36, 44]]) {
+      this.load.spritesheet(n, `assets/estudio/${n}.png`, { frameWidth, frameHeight });
+    }
     // Mundo do Maracujá, cozinha e chave
     this.load.image('pomar', 'assets/tiles/maracuja/Serene_Village_maracuja_16x16.png');
     for (const n of ['frutas', 'retorcida', 'mesa_piquenique', 'flor', 'arbusto', 'barraca_trufas']) this.load.image(n, `assets/pomar/${n}.png`);
@@ -61,7 +62,7 @@ export class Boot extends Phaser.Scene {
     ['hachi', 'slinky', 'doguinho', 'arvore', 'luzinhas', 'pinheirinho', 'luzes_arvore', 'rena', 'arco', ...MORADORES].forEach((key) => {
       this.anims.create({ key, frames: this.anims.generateFrameNumbers(key), frameRate: 2, repeat: -1 });
     });
-    for (const [key, frameRate] of [['gigante', 7], ['geiser', 6], ['forno', 7], ['fonte', 6], ['abelha', 14]]) {
+    for (const [key, frameRate] of [['camera', 2], ['ilha', 2], ['gigante', 7], ['geiser', 6], ['forno', 7], ['fonte', 6], ['abelha', 14]]) {
       this.anims.create({ key, frames: this.anims.generateFrameNumbers(key), frameRate, repeat: -1 });
     }
     this.scene.start('Titulo');
