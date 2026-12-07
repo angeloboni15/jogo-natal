@@ -1,3 +1,4 @@
+import { texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { estado } from '../data/estado.js';
 import { MAPA_VILA as V } from '../data/mapaVila.js';
@@ -6,6 +7,8 @@ import { TILE, PECAS, registrarPecas, desenharChao, varal, enfeitarCasa } from '
 import { AMANHECER, COR_DAS_LUZES, criarHalo, criarLuz, Neve } from '../mapa/clima.js';
 
 const PRACA = { x: 312, y: 232 };                 // pé da árvore de Natal
+const POSTO = { x: 256, y: 232 };                 // onde o Carteiro fica, na praça
+const CORRIDA = 150;                              // velocidade dele quando sai correndo
 const PORTA = { x: V.casaDela.x + 40, y: V.casaDela.y + 54 };
 
 /** Vila Central: a praça, as lojinhas, a casa dela e os três caminhos. */
@@ -110,7 +113,7 @@ export class Vila extends Mapa {
 
   montarPraca() {
     const { x, y } = PRACA;
-    this.apoiar('arvore', x, y, { base: [26, 10], anima: true });
+    this.copas.push(this.apoiar('arvore', x, y, { base: [26, 10], anima: true }));
     this.luzes.push({ x, y: y - 40, raio: 104, forca: 1, halo: 46 }, { x, y: y - 88, raio: 34, forca: 0.8, halo: 18 });
     this.interativo({ x, y, altura: 106, conversa: TEXTOS.vila.arvore });
     [[-27, 1, 0], [-18, 8, 1], [20, 3, 2], [30, 8, 0], [4, 11, 2]].forEach(([dx, dy, quadro]) => {
@@ -187,15 +190,14 @@ export class Vila extends Mapa {
     this.tweens.add({ targets: menino, x: 172, duration: 3200, yoyo: true, repeat: -1, hold: 500, repeatDelay: 500, ease: 'Sine.inOut' });
     this.interativo({ x: 0, y: 0, alvo: menino, altura: 32, alcance: 44, conversa: TEXTOS.moradores.menino });
 
-    const carteiro = { x: 256, y: 232 };
-    this.apoiar('carteiro', carteiro.x, carteiro.y, { base: [12, 5], anima: true });
+    this.carteiro = this.apoiar('carteiro', POSTO.x, POSTO.y, { base: [12, 5], anima: true });
     this.interativo({
-      ...carteiro, altura: 34,
+      ...POSTO, alvo: this.carteiro, altura: 34,
       conversa: () => {
-        const t = TEXTOS.carteiro;
-        return { nome: t.nome, falas: [t.nenhum, t.faltam2, t.falta1, t.todos][Math.min(3, estado.fragmentos.length)] };
+        const t = TEXTOS.carteiro, n = Math.min(3, estado.fragmentos.length);
+        return { nome: t.nome, falas: n === 0 && !estado.marcos.bilhete ? t.antes : [t.nenhum, t.faltam2, t.falta1, t.todos][n] };
       },
-      depois: () => { estado.marcos.carteiro = true; },
+      depois: () => { if (estado.marcos.bilhete) estado.marcos.carteiro = true; },
     });
 
     const hachi = { x: PORTA.x + 34, y: PORTA.y + 30 };
@@ -220,13 +222,90 @@ export class Vila extends Mapa {
     });
   }
 
-  /** Os três caminhos. Por enquanto só avisam que o mundo ainda não chegou. */
+  get missaoPega() { return Boolean(estado.marcos.bilhete && estado.marcos.carteiro) || estado.fragmentos.length > 0; }
+
+  /** Leva o Carteiro por uma lista de pontos. */
+  async correr(pontos, velocidade = CORRIDA) {
+    const c = this.carteiro;
+    for (const { x, y } of pontos) {
+      const dist = Phaser.Math.Distance.Between(c.x, c.y, x, y);
+      if (dist < 1) continue;
+      const dx = x - c.x, dy = y - c.y;
+      c.direcao = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'direita' : 'esquerda') : (dy > 0 ? 'baixo' : 'cima');
+      c.play({ key: `carteiro_anda-anda-${c.direcao}`, frameRate: 11 }, true);
+      await new Promise((ok) => {
+        this.tweens.add({ targets: c, x, y, duration: (dist / velocidade) * 1000, onUpdate: () => c.setDepth(c.y), onComplete: ok });
+      });
+    }
+  }
+
+  /**
+   * Sem a missão ela não sai da vila: o Carteiro vem correndo e para ela, como um certo professor e a grama alta.
+   * rota: pontos entre o posto dele e a saída. volta: para onde ela dá uns passinhos depois.
+   */
+  async carteiroImpede(rota, volta) {
+    this.emCena = true;
+    this.ui.controles(false);
+    const { ela, carteiro: c } = this;
+    const t = TEXTOS.carteiro;
+    const vez = this.chamada = (this.chamada || 0) + 1;
+
+    const susto = this.add.container(ela.x, ela.y - 34, [
+      this.add.graphics().fillStyle(0x3a3a50).fillRoundedRect(-9, -11, 18, 21, 5).fillStyle(0xfff6dc).fillRoundedRect(-8, -10, 16, 19, 4),
+      texto(this, 0, 0, '!', 18, { color: '#ba2d2f', fontStyle: '600' }).setOrigin(0.5),
+    ]).setDepth(9700).setScale(0);
+    this.tweens.add({ targets: susto, scale: 1, duration: 220, ease: 'Back.out' });
+
+    // Ele entra correndo já perto da borda da tela, para ela não ficar esperando.
+    this.tweens.killTweensOf(c);
+    const lado = { x: Math.sign(volta.x), y: Math.sign(volta.y) };
+    const pontos = [...rota, { x: ela.x + lado.x * 18, y: ela.y + lado.y * 20 }];
+    if (Phaser.Math.Distance.Between(c.x, c.y, ela.x, ela.y) > 250) {
+      const fim = rota[rota.length - 1];
+      const ini = { x: Phaser.Math.Clamp(ela.x + lado.x * 230, 0, this.larg), y: Phaser.Math.Clamp(ela.y + lado.y * 190, 0, this.alt) };
+      if (lado.x) ini.y = fim.y; else ini.x = fim.x;
+      c.setPosition(ini.x, ini.y);
+      pontos.splice(0, rota.length);
+    }
+    await new Promise((ok) => { this.time.delayedCall(450, ok); });
+    await this.correr(pontos);
+    const oposta = { esquerda: 'direita', direita: 'esquerda', cima: 'baixo', baixo: 'cima' };
+    c.play(`carteiro_anda-parada-${c.direcao}`);
+    this.direcao = oposta[c.direcao];
+    susto.destroy();
+
+    if (estado.marcos.bilhete) {
+      await this.dizer({ nome: t.nome, falas: [t.alcancou, ...t.nenhum] });
+      estado.marcos.carteiro = true;
+    } else {
+      await this.dizer({ nome: t.nome, falas: t.impede });
+      // Ela volta uns passinhos para dentro da vila, com ele indo na frente.
+      this.ui.controles(false);
+      this.direcao = c.direcao = oposta[c.direcao];
+      this.correr([{ x: c.x + volta.x, y: c.y + volta.y }], 72);
+      this.andandoSozinha = true;
+      await new Promise((ok) => { this.tweens.add({ targets: ela, x: ela.x + volta.x, y: ela.y + volta.y, duration: 620, onComplete: ok }); });
+      this.andandoSozinha = false;
+    }
+    this.ui.controles(true);
+    this.emCena = false;
+    this.guardar();
+
+    await this.correr([...rota].reverse().concat(POSTO), 110);
+    if (vez === this.chamada) c.play('carteiro');          // só se ele não foi chamado de novo no caminho
+  }
+
+  /** Os três caminhos. Os que ainda não têm mundo só avisam. */
   saidas() {
     const t = TEXTOS.vila;
+    const vigiada = (rota, volta, seguir) => () => (this.missaoPega ? seguir() : this.carteiroImpede(rota, volta));
+    const OESTE = [[{ x: 200, y: 222 }], { x: 40, y: 0 }];
+    const NORTE = [[{ x: 276, y: 222 }, { x: 278, y: 156 }, { x: 312, y: 146 }], { x: 0, y: 36 }];
+    const LESTE = [[{ x: 262, y: 250 }, { x: 440, y: 248 }, { x: 470, y: 222 }], { x: -40, y: 0 }];
     const fecha = (conversa, dx, dy) => () => this.falar(conversa, () => this.ela.setPosition(this.ela.x + dx, this.ela.y + dy));
-    this.porta(0, 170, 14, 90, 'esquerda', fecha(t.fechadoPomar, 8, 0));
-    this.porta(260, 0, 110, 26, 'cima', fecha(t.fechadoEstudio, 0, 8));
-    this.porta(626, 170, 14, 90, 'direita', fecha(t.fechadoAcademia, -8, 0));
+    this.porta(0, 170, 14, 90, 'esquerda', vigiada(...OESTE, () => this.irPara('Pomar', 'leste')));
+    this.porta(260, 0, 110, 26, 'cima', vigiada(...NORTE, fecha(t.fechadoEstudio, 0, 8)));
+    this.porta(626, 170, 14, 90, 'direita', vigiada(...LESTE, fecha(t.fechadoAcademia, -8, 0)));
     for (const [peca, x, y, conversa] of [['placaEsquerda', 44, 176, t.placaPomar], ['placa', 348, 46, t.placaEstudio], ['placaDireita', 580, 176, t.placaAcademia]]) {
       this.colocar(peca, x, y);
       this.interativo({ x: x + 8, y: y + 14, altura: 22, conversa });

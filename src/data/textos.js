@@ -28,6 +28,9 @@ export const TEXTOS = {
     carteiro: 'Fale com o Carteiro na praça',
     pedacos: 'Pedaços da chave: {n}/3',
     voltar: 'Volte pra casa',
+    pizzaiolo: 'Fale com o Pizzaiolo',
+    ingredientes: 'Ingredientes: {n}/4',
+    entregar: 'Leve tudo pro Pizzaiolo',
   },
 
   abertura: {
@@ -45,6 +48,14 @@ export const TEXTOS = {
 
   carteiro: {
     nome: 'Carteiro',
+    // antes de ela ler o bilhete
+    antes: ['Bom dia! Tem um bilhete esperando por você na porta da sua casa.', 'Dá uma lida e depois volta aqui pra falar comigo.'],
+    // quando ela tenta sair da vila sem pegar a missão
+    impede: [
+      'Ei! Espera aí! Não vai saindo da vila assim!',
+      'Tem um bilhete esperando por você na porta da sua casa. Lê primeiro e depois vem falar comigo na praça.',
+    ],
+    alcancou: 'Ei! Espera! Ufa... Você já leu o bilhete, né? Tenho um recado pra você.',
     nenhum: [
       'Bom dia! Um cara de capuz passou aqui de madrugada.',
       'Pediu pra avisar que deixou coisas pra você: no pomar a oeste, no estúdio ao norte e na academia a leste. A ordem tanto faz.',
@@ -106,9 +117,76 @@ export const TEXTOS = {
     placaEstudio: { nome: 'Placa', falas: ['Estúdio, ao norte.'] },
     placaAcademia: { nome: 'Placa', falas: ['Academia, a leste.'] },
     // Provisório: cada aviso sai quando o mundo ficar pronto.
-    fechadoPomar: { nome: '', falas: ['A neve fechou o caminho do pomar. (Este mundo chega na Etapa 3.)'] },
     fechadoEstudio: { nome: '', falas: ['A neve fechou o caminho do estúdio. (Este mundo chega na Etapa 4.)'] },
     fechadoAcademia: { nome: '', falas: ['A neve fechou o caminho da academia. (Este mundo chega na Etapa 5.)'] },
+  },
+
+  // Mundo do Maracujá
+  pomar: {
+    pedido: {
+      nome: 'Pizzaiolo',
+      falas: [
+        'Ei! Um cara de capuz passou aqui e deixou uma coisa comigo. Disse que é pra quem me ajudar com um pedido que eu não faço há muito tempo.',
+        'Vai me ajudar?',
+      ],
+    },
+    aceitou: { nome: 'Pizzaiolo', falas: ['Então colete os ingredientes pelo pomar. São quatro.'] },
+    recusou: { nome: 'Pizzaiolo', falas: ['Eita. Volta aqui se mudar de ideia. O forno fica quente.'] },
+    falta: { nome: 'Pizzaiolo', inicio: 'Ainda falta: ' },
+    cozinhar: { nome: 'Pizzaiolo', falas: ['Trouxe tudo! Então lava a mão e vem pra cozinha.'] },
+    fim: { nome: 'Pizzaiolo', falas: ['Perfeito, do jeitinho do pedido. Toma, isso é seu.'] },
+    depois: { nome: 'Pizzaiolo', falas: ['Pizza de maracujá com suco sem açúcar. Nunca vi um pedido tão certeiro.'] },
+    itens: {
+      maracuja: { nome: 'Maracujá Fresco', dica: 'o maracujá da árvore brilhante' },
+      massa: { nome: 'Massa Artesanal', dica: 'a massa na mesa de piquenique' },
+      cobertura: { nome: 'Cobertura Especial', dica: 'a cobertura perto das trufas' },
+      agua: { nome: 'Jarra de Água Gelada', dica: 'a água gelada da fonte' },
+    },
+    pegou: 'Pronto, peguei! Agora são {n} de 4.',
+    pegouTudo: 'Pronto, peguei! Era o último ingrediente.',
+    trufeira: {
+      nome: 'Moça das trufas',
+      falas: ['Trufa de maracujá, fresquinha! Hoje eu fiz doze.', 'Agora só tem onze. E tem um cachorro orelhudo fazendo cara de inocente.'],
+    },
+    gigante: { nome: 'Maracujá gigante', falas: ['Dá pra fazer suco pra vila inteira com um só.'] },
+    placa: { nome: 'Placa', falas: ['Vila, a leste. Leve casaco.'] },
+  },
+
+  // Minigame da cozinha
+  cozinha: {
+    proximo: ['O que vai primeiro na pizza?', 'E agora?', 'Pra finalizar...'],
+    massa: 'Massa', cobertura: 'Cobertura', maracuja: 'Maracujá',
+    erros: { massa: 'Opa, a massa vem primeiro!', cobertura: 'Calma, antes vem a cobertura!', maracuja: 'Agora é a vez do maracujá!' },
+    abrir: 'Passe o rolo pra abrir a massa',
+    abrirLados: 'Agora pros lados!',
+    abrirAltura: 'Agora pra cima e pra baixo!',
+    molhar: 'Molhe a colher na cobertura',
+    espalhar: 'Espalhe por toda a massa',
+    acabou: 'Acabou! Molhe a colher de novo',
+    cortar: 'Corte os maracujás no ar!',
+    abelha: 'A abelha não!',
+    distribuir: 'Toque nos círculos antes que sumam',
+    escapou: 'Escapou! Mais rápido!',
+    forno: 'Tire quando estiver no ponto',
+    tirar: 'Tirar do forno',
+    crua: 'crua', ponto: 'no ponto', queimada: 'queimou',
+    cedo: 'Ainda está pálida. Volta pro forno!',
+    tarde: 'Passou do ponto! Raspa e tenta de novo',
+    pronta: 'Que cheiro bom!',
+    encher: 'Segure pra despejar a água até a faixa',
+    maisAgua: 'Só mais um pouquinho...',
+    transbordou: 'Passou da faixa! De novo',
+    mexer: 'Agora mexa, fazendo círculos',
+    pergunta: 'E o açúcar?',
+    comAcucar: 'Adicionar açúcar', semAcucar: 'Sem açúcar',
+    reclama: { nome: 'Pizzaiolo', falas: ['Opa! O pedido dizia bem claro: sem açúcar. Tenta de novo?'] },
+    // comentário final, conforme os tropeços no caminho
+    notas: ['Nota 10! Nem eu faço assim.', 'Ficou uma delícia!', 'Com cara de caseira. Adorei!'],
+  },
+
+  chave: {
+    ganhou: ['1º pedaço da chave!', '2º pedaço da chave!', '3º pedaço da chave!'],
+    continuar: 'Toque para continuar',
   },
 
   casa: {

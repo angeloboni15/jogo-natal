@@ -23,8 +23,8 @@ export const PECAS = {
   pedra: { x: 32, y: 240, l: 16, a: 16, base: [2, 6, 12, 8] },
 };
 
-export function registrarPecas(cena) {
-  const t = cena.textures.get('vila');
+export function registrarPecas(cena, tiles = 'vila') {
+  const t = cena.textures.get(tiles);
   for (const [nome, p] of Object.entries(PECAS)) if (!t.has(nome)) t.add(nome, 0, p.x, p.y, p.l, p.a);
 }
 
@@ -33,12 +33,12 @@ export function registrarPecas(cena) {
  *   .  neve     #  caminho de terra     ~  lago
  * (caminhos e lagos precisam ter pelo menos 2 quadradinhos de largura)
  */
-export function desenharChao(cena, chave, mapa) {
+export function desenharChao(cena, chave, mapa, tiles = 'vila') {
   const alt = mapa.length, larg = mapa[0].length;
   if (cena.textures.exists(chave)) cena.textures.remove(chave);
   const tela = cena.textures.createCanvas(chave, larg * TILE, alt * TILE);
   const ctx = tela.context;
-  const fonte = cena.textures.get('vila').getSourceImage();
+  const fonte = cena.textures.get(tiles).getSourceImage();
   const poe = (id, x, y, sx = 0, sy = 0, l = TILE, a = TILE) => ctx.drawImage(
     fonte, (id % COLUNAS) * TILE + sx, Math.floor(id / COLUNAS) * TILE + sy, l, a, x * TILE + sx, y * TILE + sy, l, a);
   const igual = (x, y, c) => (x < 0 || y < 0 || x >= larg || y >= alt ? c === mapa[Phaser.Math.Clamp(y, 0, alt - 1)][Phaser.Math.Clamp(x, 0, larg - 1)] : mapa[y][x] === c);

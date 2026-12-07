@@ -1,6 +1,6 @@
 import { CORES, LARGURA, ALTURA, cameraFixa } from '../config.js';
 
-const MORADORES = ['carteiro', 'vovo', 'cantor', 'chocolate', 'doceiro', 'luzes', 'menino', 'vizinho'];
+const MORADORES = ['pizzaiolo', 'trufeira', 'carteiro', 'vovo', 'cantor', 'chocolate', 'doceiro', 'luzes', 'menino', 'vizinho'];
 
 /** Carrega as imagens, com uma barrinha de progresso, e cria as animações. */
 export class Boot extends Phaser.Scene {
@@ -30,17 +30,27 @@ export class Boot extends Phaser.Scene {
       ['rena', 24, 24], ['arco', 64, 56], ['toldos', 20, 10]]) {
       this.load.spritesheet(n, `assets/natal/${n}.png`, { frameWidth, frameHeight });
     }
-    for (const n of [...MORADORES, 'capuz']) this.load.spritesheet(n, `assets/sprites/${n}.png`, { frameWidth: 16, frameHeight: 24 });
+    for (const n of [...MORADORES, 'capuz', 'carteiro_anda']) this.load.spritesheet(n, `assets/sprites/${n}.png`, { frameWidth: 16, frameHeight: 24 });
     for (const n of ['cama', 'radio', 'losango']) this.load.image(n, `assets/casa/${n}.png`);
+    // Mundo do Maracujá, cozinha e chave
+    this.load.image('pomar', 'assets/tiles/maracuja/Serene_Village_maracuja_16x16.png');
+    for (const n of ['frutas', 'retorcida', 'mesa_piquenique', 'flor', 'arbusto', 'barraca_trufas']) this.load.image(n, `assets/pomar/${n}.png`);
+    for (const [n, frameWidth, frameHeight] of [['gigante', 120, 100], ['geiser', 32, 48], ['forno', 56, 58], ['fonte', 56, 52], ['abelha', 9, 7]]) {
+      this.load.spritesheet(n, `assets/pomar/${n}.png`, { frameWidth, frameHeight });
+    }
+    for (const n of ['maracuja', 'massa', 'cobertura', 'agua', 'acucar', 'rolo', 'maracuja_inteiro', 'maracuja_meio']) this.load.image(`item-${n}`, `assets/itens/${n}.png`);
+    for (const [n, frameWidth, frameHeight] of [['colher', 34, 34], ['pizza', 80, 72], ['copo', 36, 56], ['chave', 66, 28]]) {
+      this.load.spritesheet(n, `assets/itens/${n}.png`, { frameWidth, frameHeight });
+    }
     this.load.image('moveis', 'assets/tiles/modern-interiors/Interiors_free/16x16/Interiors_free_16x16.png');
     this.load.image('paredes', 'assets/tiles/modern-interiors/Interiors_free/16x16/Room_Builder_free_16x16.png');
   }
 
   create() {
-    // Ela e o cara de capuz: cada linha da imagem é uma direção (parada, passo, passo).
+    // Ela, o cara de capuz e o Carteiro: cada linha da imagem é uma direção (parada, passo, passo).
     ['baixo', 'esquerda', 'direita', 'cima'].forEach((dir, linha) => {
       const i = linha * 3;
-      for (const quem of ['ela', 'capuz']) {
+      for (const quem of ['ela', 'capuz', 'carteiro_anda']) {
         this.anims.create({ key: `${quem}-parada-${dir}`, frames: [{ key: quem, frame: i }] });
         this.anims.create({
           key: `${quem}-anda-${dir}`, frameRate: 7, repeat: -1,
@@ -51,6 +61,9 @@ export class Boot extends Phaser.Scene {
     ['hachi', 'slinky', 'doguinho', 'arvore', 'luzinhas', 'pinheirinho', 'luzes_arvore', 'rena', 'arco', ...MORADORES].forEach((key) => {
       this.anims.create({ key, frames: this.anims.generateFrameNumbers(key), frameRate: 2, repeat: -1 });
     });
+    for (const [key, frameRate] of [['gigante', 7], ['geiser', 6], ['forno', 7], ['fonte', 6], ['abelha', 14]]) {
+      this.anims.create({ key, frames: this.anims.generateFrameNumbers(key), frameRate, repeat: -1 });
+    }
     this.scene.start('Titulo');
   }
 }

@@ -1,7 +1,7 @@
 // Progresso do jogo, salvo sozinho no próprio celular (LocalStorage).
 const CHAVE = 'feliz-natal-rayh';
 
-const CENAS = ['Vila', 'Casa'];      // lugares em que dá para continuar o jogo
+const CENAS = ['Vila', 'Casa', 'Pomar'];      // lugares em que dá para continuar o jogo
 
 const novo = () => ({
   versao: 1,
@@ -10,7 +10,7 @@ const novo = () => ({
   fragmentos: [],
   trailer: { clima: null, virada: null },
   verso: null,
-  marcos: {},                        // coisas já feitas: bilhete, carteiro...
+  marcos: {},                        // coisas já feitas: bilhete, carteiro, pizza...
 });
 
 export let estado = novo();

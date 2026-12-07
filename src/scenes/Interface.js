@@ -4,6 +4,7 @@ import { objetivoAtual } from '../data/objetivo.js';
 import { Joystick } from '../ui/Joystick.js';
 import { BotaoAcao } from '../ui/BotaoAcao.js';
 import { Dialogo } from '../ui/Dialogo.js';
+import { Premio } from '../ui/Premio.js';
 import { criarBotao } from '../ui/Botao.js';
 import { ehCelular, emTelaCheia, entrarTelaCheia } from '../ui/TelaCheia.js';
 
@@ -23,21 +24,26 @@ export class Interface extends Phaser.Scene {
     this.objetivo = texto(this, 18, 20, '', 13, { fontStyle: '600' }).setOrigin(0, 0.5);
     this.mostrado = null;
     this.dialogo = new Dialogo(this);
+    this.premio = new Premio(this);
 
     // Teclado, para testar no computador: setas ou WASD + espaço.
     this.teclas = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D');
     for (const t of ['SPACE', 'ENTER', 'E']) {
       this.input.keyboard.on(`keydown-${t}`, (e) => {
         if (e.repeat) return;
-        if (this.dialogo.aberto) this.dialogo.avancar();
+        if (this.premio.aberto) this.premio.fechar();
+        else if (this.dialogo.aberto) this.dialogo.avancar();
         else this.events.emit('acao');
       });
     }
   }
 
+  /** Tem conversa ou prêmio na tela? */
+  get ocupada() { return this.dialogo.aberto || this.premio.aberto; }
+
   /** Direção pedida pelo joystick ou pelo teclado (vetor de tamanho 0 a 1). */
   direcao() {
-    if (this.dialogo.aberto) return Phaser.Math.Vector2.ZERO;
+    if (this.ocupada) return Phaser.Math.Vector2.ZERO;
     const t = this.teclas;
     const v = new Phaser.Math.Vector2(
       (t.RIGHT.isDown || t.D.isDown) - (t.LEFT.isDown || t.A.isDown),
@@ -49,6 +55,12 @@ export class Interface extends Phaser.Scene {
   falar(conversa, aoTerminar, opcoes) {
     this.controles(false);
     this.dialogo.abrir(conversa, (r) => { this.controles(true); aoTerminar?.(r); }, opcoes);
+  }
+
+  /** Mostra o pedaço da chave que ela acabou de ganhar. */
+  mostrarFragmento(id, aoTerminar) {
+    this.controles(false);
+    this.premio.abrir(id, () => { this.controles(true); aoTerminar?.(); });
   }
 
   controles(sim) {
@@ -72,6 +84,6 @@ export class Interface extends Phaser.Scene {
 
   update() {
     this.atualizarObjetivo();
-    this.cheia.setVisible(!this.dialogo.aberto && ehCelular() && !emTelaCheia());
+    this.cheia.setVisible(!this.ocupada && ehCelular() && !emTelaCheia());
   }
 }

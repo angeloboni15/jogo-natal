@@ -12,10 +12,14 @@ const ALCANCE = 26;        // distância para interagir
 export class Mapa extends Phaser.Scene {
   init(dados) {
     this.entrada = dados?.entrada || null;      // por onde ela chegou (se veio de outro mapa)
+    this.tiles = 'vila';                        // tileset do mundo
     this.interativos = [];
     this.portas = [];
     this.luzes = [];
     this.saindo = false;
+    this.emCena = false;                        // true durante uma ceninha: ela não anda nem interage
+    this.andandoSozinha = false;                // anda sem o joystick, dentro de uma ceninha
+    this.copas = [];                            // árvores grandes que ficam transparentes com ela atrás
     this.neve = null;
     this.ui = null;
   }
@@ -37,7 +41,7 @@ export class Mapa extends Phaser.Scene {
   /** Peça do Serene Village. x,y = canto superior esquerdo. Quem está mais embaixo na tela fica na frente. */
   colocar(nome, x, y) {
     const { base: [bx, by, bl, ba] } = PECAS[nome];
-    const img = this.add.image(x, y, 'vila', nome).setOrigin(0).setDepth(y + by + ba);
+    const img = this.add.image(x, y, this.tiles, nome).setOrigin(0).setDepth(y + by + ba);
     this.bloquear(x + bx, y + by, bl, ba);
     return img;
   }
@@ -52,8 +56,9 @@ export class Mapa extends Phaser.Scene {
 
   /**
    * Algo com que dá para interagir.
-   * conversa: { nome, falas } ou função que devolve isso. depois(resposta): roda no fim da conversa.
+   * aoInteragir: função própria, ou conversa: { nome, falas } (ou função que devolve isso). depois(resposta): roda no fim da conversa.
    * perguntar: termina com [Sim] [Não]. altura: onde fica o "!". alvo: objeto que se mexe.
+   * ativo: função que diz se ele está valendo agora.
    */
   interativo({ x, y, altura = 26, alcance = ALCANCE, ...resto }) {
     this.interativos.push({ x, y, altura, alcance, ...resto });
@@ -107,6 +112,7 @@ export class Mapa extends Phaser.Scene {
   maisPerto() {
     let melhor = null, menor = 1;
     for (const i of this.interativos) {
+      if (i.ativo && !i.ativo()) continue;
       const { x, y } = i.alvo || i;
       const d = Phaser.Math.Distance.Between(this.ela.x, this.ela.y, x, y) / i.alcance;
       if (d < menor) { menor = d; melhor = i; }
@@ -116,10 +122,11 @@ export class Mapa extends Phaser.Scene {
 
   interagir() {
     const i = this.maisPerto();
-    if (!i || this.ui.dialogo.aberto || this.saindo) return;
+    if (!i || this.ui.ocupada || this.saindo || this.emCena) return;
     const alvo = i.alvo || i;
     const dx = alvo.x - this.ela.x, dy = alvo.y - this.ela.y;
     this.direcao = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'direita' : 'esquerda') : (dy > 0 ? 'baixo' : 'cima');
+    if (i.aoInteragir) { i.aoInteragir(); return; }
     this.falar(typeof i.conversa === 'function' ? i.conversa() : i.conversa, i.depois, i.perguntar);
   }
 
@@ -128,6 +135,9 @@ export class Mapa extends Phaser.Scene {
     const emCima = (this.ela.y - v.y) / v.height > 0.61;
     this.ui.falar(conversa, (resposta) => { depois?.(resposta); this.guardar(); }, { emCima, perguntar });
   }
+
+  /** Fala que pode ser esperada com await. */
+  dizer(conversa) { return new Promise((ok) => { this.falar(conversa, ok); }); }
 
   guardar() {
     if (this.saindo) return;
@@ -160,23 +170,27 @@ export class Mapa extends Phaser.Scene {
   update(tempo, delta) {
     this.neve?.update(tempo, delta);
     if (!this.ui?.dialogo || this.saindo) return;      // a interface ainda está abrindo, ou já estamos saindo
-    const v = this.ui.direcao();
+    const v = this.emCena ? Phaser.Math.Vector2.ZERO : this.ui.direcao();
     this.ela.setVelocity(v.x * VELOCIDADE, v.y * VELOCIDADE);
     const andando = v.x !== 0 || v.y !== 0;
     if (andando) {
       if (Math.abs(v.x) > Math.abs(v.y)) this.direcao = v.x > 0 ? 'direita' : 'esquerda';
       else this.direcao = v.y > 0 ? 'baixo' : 'cima';
     }
-    this.ela.play(`ela-${andando ? 'anda' : 'parada'}-${this.direcao}`, true);
+    this.ela.play(`ela-${andando || this.andandoSozinha ? 'anda' : 'parada'}-${this.direcao}`, true);
     this.ela.setDepth(this.ela.y);
     this.sombra.setPosition(this.ela.x, this.ela.y - 1);
+    for (const c of this.copas) {
+      const atras = this.ela.y < c.y && this.ela.y > c.y - c.height + 6 && Math.abs(this.ela.x - c.x) < c.width / 2;
+      c.alpha = Phaser.Math.Linear(c.alpha, atras ? 0.45 : 1, 0.15);
+    }
 
     if (andando) {
       const p = this.portas.find((q) => q.direcao === this.direcao && q.area.contains(this.ela.x, this.ela.y));
       if (p) { this.ela.setVelocity(0, 0); p.aoEntrar(); return; }
     }
 
-    const i = this.ui.dialogo.aberto ? null : this.maisPerto();
+    const i = this.ui.ocupada || this.emCena ? null : this.maisPerto();
     this.ui.acao.acender(Boolean(i));
     this.balao.setVisible(Boolean(i));
     if (i) {

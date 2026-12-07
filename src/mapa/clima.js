@@ -3,6 +3,7 @@
 const QUENTE = 0xffe2a8;
 export const AMANHECER = [178, 182, 222];
 export const NOITE = [84, 92, 150];
+export const DOURADO = [255, 238, 200];
 export const DENTRO_DE_CASA = [196, 178, 178];
 export const COR_DAS_LUZES = [0xff8a70, 0xffdc70, 0x8ad8ff, 0xffa8d4];   // vermelha, amarela, azul, rosa
 const DEGRAUS = 12;       // o brilho cai em degraus, para combinar com o pixel art
@@ -66,17 +67,17 @@ export function criarHalo(cena, x, y, raio, cor = 0xffbe5c) {
   return cena.add.image(x, y, 'halo').setTint(cor).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(raio * 2, raio * 2);
 }
 
-/** Flocos que dão a volta na área visível da câmera, então a neve nunca acaba. */
+/** Flocos que dão a volta na área visível da câmera, então a neve nunca acaba. Com outras cores, vira pólen. */
 export class Neve {
-  constructor(cena, quantidade = 90) {
+  constructor(cena, quantidade = 90, { cores = [0xffffff], ritmo = 1 } = {}) {
     this.cena = cena;
-    this.flocos = Array.from({ length: quantidade }, () => {
+    this.flocos = Array.from({ length: quantidade }, (_, n) => {
       const perto = Math.random();
       const lado = perto > 0.75 ? 2 : 1;
       return {
-        forma: cena.add.rectangle(0, 0, lado, lado, 0xffffff, 0.55 + perto * 0.45).setDepth(9500),
+        forma: cena.add.rectangle(0, 0, lado, lado, cores[n % cores.length], 0.55 + perto * 0.45).setDepth(9500),
         x: Math.random() * 500, y: Math.random() * 290,
-        queda: 14 + perto * 22, balanco: Math.random() * 6.28,
+        queda: (14 + perto * 22) * ritmo, balanco: Math.random() * 6.28,
       };
     });
   }

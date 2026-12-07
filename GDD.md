@@ -92,7 +92,7 @@ cute cozy pixel art, top-down 3/4 view, chibi proportions,
 soft dark outline, warm winter palette, Stardew Valley inspired
 ```
 
-**Cenário e estilo definidos (07/12):** o cenário é o Serene Village (LimeZu, CC BY 4.0) em `assets/tiles/serene-village` e os interiores vêm do Modern Interiors gratuito (LimeZu, uso não comercial) em `assets/tiles/modern-interiors`. A Vila Central usa a versão de inverno em `assets/tiles/inverno` (grama vira neve, neve nos telhados, resto da paleta igual), com árvore, luzinhas, guirlandas e presentes em `assets/natal`, neve caindo e brilho quente nas luzes. O Mundo do Maracujá usa o Serene Village original, sem mudar nada. Os personagens foram redesenhados na proporção e paleta do LimeZu (protagonista com 16×24 px). Tudo isso é gerado por `arte-base/gerar_arte.py`. LimeZu entra na tela de créditos.
+**Cenário e estilo definidos (07/12):** o cenário é o Serene Village (LimeZu, CC BY 4.0) em `assets/tiles/serene-village` e os interiores vêm do Modern Interiors gratuito (LimeZu, uso não comercial) em `assets/tiles/modern-interiors`. A Vila Central usa a versão de inverno em `assets/tiles/inverno` (grama vira neve, neve nos telhados, resto da paleta igual), com árvore, luzinhas, guirlandas e presentes em `assets/natal`, neve caindo e brilho quente nas luzes. O Mundo do Maracujá usa uma versão dourada do Serene Village, em `assets/tiles/maracuja`. Os personagens foram redesenhados na proporção e paleta do LimeZu (protagonista com 16×24 px). Tudo isso é gerado por `arte-base/gerar_arte.py`. LimeZu entra na tela de créditos.
 
 **Plano B para a protagonista:** o gerador LPC (Universal LPC Spritesheet Character Generator) é gratuito e já entrega andar em 4 direções, mas o estilo é maior e mais realista (64×64) e não combina tão bem com tiles 16×16 fofos. Exige créditos (CC-BY-SA).
 
@@ -170,6 +170,8 @@ Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas ap
 >
 > — Ass.: Anônimo
 
+**Sem missão, ninguém sai da vila (pedido do Angelo, 07/12):** se ela tentar sair por qualquer caminho antes de ler o bilhete e falar com o Carteiro, ele vem correndo e para ela, como o Professor Oak em Pokémon FireRed. Se ela já leu o bilhete, ele dá o recado ali mesmo.
+
 > **CARTEIRO — 0 FRAGMENTOS**
 >
 > Bom dia! Um cara de capuz passou aqui de madrugada.
@@ -187,6 +189,8 @@ Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas ap
 > Achou os três! Ele mandou dizer pra você voltar pra casa.
 
 ### Mapa 2 — Mundo do Maracujá (oeste)
+
+**Visual (pedido do Angelo, com imagem de referência):** tudo amarelo e feito de maracujá. Chão com textura de casca, caminho calçado de sementes, lago e cascata de suco, maracujá gigante partido, gêiseres de suco, árvores douradas de tronco trançado, flores de maracujá, abelhas, forno e fonte em forma de fruta, luz dourada. A arte sai de `arte-base/arte_pomar.py`.
 
 **Ambientação:** região tropical e fantástica, em contraste com a neve da vila. Pomar de maracujá, barraquinha de trufas, forno a lenha, mesa de piquenique e fonte. Tamanho aproximado: 32×22 tiles. A entrada fica na borda leste (de quem vem da vila).
 
@@ -215,9 +219,11 @@ Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas ap
 **Mecânica principal (coleta + culinária):**
 
 - **Coleta (4 itens):** Maracujá Fresco (árvore brilhante), Massa Artesanal (mesa de piquenique), Cobertura Especial (perto das trufas) e Jarra de Água Gelada (fonte). Contador "Ingredientes: X/4" no canto.
-- **Minigame de preparo, em 2 etapas de toque:**
-    1. Montar a **pizza de maracujá** tocando na ordem Massa → Cobertura → Maracujá. Ingrediente fora de ordem balança e volta pro lugar.
-    2. Preparar o **suco de maracujá sem açúcar**, com a pegadinha [Adicionar açúcar] / [Sem açúcar]. Se escolher açúcar, o Pizzaiolo reclama e ela corrige.
+- **Minigame de preparo (pedido do Angelo, 07/12: tem que parecer que ela está cozinhando, não só clicando):**
+    1. **Pizza de maracujá**, na ordem Massa → Cobertura → Maracujá (ingrediente fora de ordem balança e volta pro lugar). Cada um tem seu gesto: abrir a massa com o rolo nas duas direções, espalhar a cobertura com a colher (que precisa ser molhada de novo), cortar os maracujás no ar sem acertar a abelha e colocar os pedaços nos círculos antes que sumam.
+    2. **Forno:** tirar a pizza no ponto certo, nem crua nem queimada.
+    3. **Suco de maracujá sem açúcar:** segurar para despejar a água até a faixa, mexer em círculos e a pegadinha [Adicionar açúcar] / [Sem açúcar]. Se escolher açúcar, o Pizzaiolo reclama e ela corrige.
+    - Errar nunca faz perder o progresso: só repete aquele gesto. No fim, um comentário conforme os tropeços.
 - **Recompensa:** 1º fragmento da chave.
 
 > **PIZZAIOLO — PEGADINHA DO AÇÚCAR**

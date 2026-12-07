@@ -637,6 +637,7 @@ def gera_moradores():
     roupa = lambda a, b, c, d, calca="#565972", bota="#8e5a41": {"1": a, "2": b, "4": c, "5": d, "6": calca, "7": bota}
     negra = {"S": "#b5775a", "s": "#96593f", "B": "#b85a4c"}
     folha_s("carteiro", pessoa("quepe", {**azul, **cab["castanho"]}, bigode=True, bolsa=True))
+    carteiro_andando({**azul, **cab["castanho"]})
     folha_s("vovo", pessoa("coque", {**roupa("#b57bc8", "#8a559e", "#f6ae9f", "#d98a80", "#8a559e"), **cab["branco"]}, oculos=True))
     folha_s("cantor", pessoa("noel", {**roupa("#e63f38", "#ba2d2f", "#e63f38", "#ba2d2f"), **cab["preto"], **negra}))
     folha_s("chocolate", pessoa("gorro", {**roupa("#f1ce8e", "#c78c59", "#e63f38", "#ba2d2f"), **cab["ruivo"]}, longo=True))
@@ -644,6 +645,35 @@ def gera_moradores():
     folha_s("luzes", pessoa("gorro", {**roupa("#5dc2a3", "#3f8f80", "#f8d239", "#d99a2b"), **cab["preto"], **negra}, longo=True))
     folha_s("menino", pessoa("gorro", {**roupa("#f2a03d", "#cc7429", "#50a7e8", "#406ac5"), **cab["loiro"]}, crianca=True))
     folha_s("vizinho", pessoa("curto", {**roupa("#70a858", "#4e6e61", "#e63f38", "#ba2d2f"), **cab["castanho"]}))
+
+
+QUEPE_LADO = [
+    "................", "....KKKKKKK.....", "..KK1111111KK...", ".K1111111111ZK..", ".K1111111112ZK..", ".K222222222222KK",
+    ".K99999KOOOOOOOK", "K9999990SSSSSK..", "K999990SSSSSSK..", "K99990SSSSSSSK..", ".K990SSSSSESSK..", ".KK0sSSSSSESSK..",
+    "..KKsSSSS8888K..", "...KKsSSSSSSK...", "....K444444K....", "....K144441K....", "....K112112K....", "....KN12112K....",
+    "....KNN2SS2K....", "....K222222K....",
+]
+QUEPE_COSTAS = [
+    "................", "....KKKKKKKK....", "..KK11111111KK..", ".K111111111112K.", ".K111111111112K.", "KK222222222222KK",
+    "K99999999999999K", "K99999999999990K", "K99999999999900K", "KK999999999900KK", ".K999999999900K.", ".K999999999900K.",
+    ".KS9999999900SK.", "..KK00000000KK..", "...K44444444K...", "..K1444444441K..", ".K112111111211K.", ".K1121NNNN1211K.",
+    ".KSK2NNNNNN2KSK.", "..KK22222222KK..",
+]
+
+
+def carteiro_andando(cores):
+    """Folha 4 direções x 3 quadros, igual à da protagonista (baixo, esquerda, direita, cima)."""
+    rosto = list(ROSTO)
+    rosto[5] = ".KSB88888888BSK."
+    frente = TOPOS["quepe"] + rosto + CORPO[:2] + [".K1121444NN211K.", ".K11211NNNNN11K.", ".KSK211NnNnNKSK.", "..KK222NNNNNKK.."]
+    F, S = PERNAS_FRENTE, PERNAS_LADO
+    anda = lambda t: [t + F["parada"], passo(t, F["a"]), passo(t, inverte(F["a"]))]
+    lado = [QUEPE_LADO + S["parada"], passo(QUEPE_LADO, S["a"]), passo(QUEPE_LADO, S["b"])]
+    f = Image.new("RGBA", (48, 96))
+    for y, l in enumerate([anda(frente), [inverte(q) for q in lado], lado, anda(QUEPE_COSTAS)]):
+        for x, q in enumerate(l):
+            f.paste(grade_cores(q, cores), (x * 16, y * 24))
+    f.save(caminho("assets", "sprites", "carteiro_anda.png"))
 
 
 def folha_s(nome, quadros, pasta="sprites"):
@@ -748,7 +778,7 @@ def hb20():
 
 
 # -------------------------------------------------------- barracas e enfeites
-def barraca(c1, c2, itens):
+def barraca(c1, c2, itens, neve=True):
     """Barraquinha 48x46 com vão aberto para o vendedor aparecer atrás do balcão."""
     W, H = 48, 46
     im = Image.new("RGBA", (W, H))
@@ -769,7 +799,7 @@ def barraca(c1, c2, itens):
             if y >= 12 and (y - 12) > [1, 2, 2, 2, 2, 1][(x - 1) % 6]:
                 continue
             px[x, y] = (b if faixa else a) if y < 11 else (sb if faixa else sa)
-    for x in range(1, 47):                     # neve no toldo
+    for x in range(1, 47) if neve else ():     # neve no toldo
         for y in range(1, 4 + [0, 1, 1, 2, 1, 0, 0][x % 7]):
             px[x, y] = NEVE["luz"] if y < 3 else NEVE["sombra"]
     im = contorna(im)
