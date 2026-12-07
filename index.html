@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#23264a">
+  <link rel="icon" href="assets/natal/guirlanda.png">
+  <title>Feliz Natal, Rayh</title>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; font-weight: 400; src: url("assets/ui/pixelify-sans-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Pixelify Sans"; font-weight: 600; src: url("assets/ui/pixelify-sans-latin-600-normal.woff2") format("woff2"); }
+    html, body { margin: 0; height: 100%; background: #23264a; overflow: hidden; overscroll-behavior: none; }
+    #jogo { position: fixed; inset: 0; background: #23264a; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    #jogo canvas { display: block; image-rendering: auto !important; }
+    #girar { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center;
+             gap: 28px; background: #23264a; color: #fff6dc; font: 600 28px "Pixelify Sans", sans-serif; text-align: center; }
+    #girar.visivel { display: flex; }
+    #girar i { width: 46px; height: 82px; border: 5px solid #fff6dc; border-radius: 10px; animation: girar 2.4s ease-in-out infinite; }
+    @keyframes girar { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  </style>
+</head>
+<body>
+  <div id="jogo"><div id="girar"><i></i><span></span></div></div>
+  <script src="lib/phaser.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

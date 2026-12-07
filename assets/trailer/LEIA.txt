@@ -1,0 +1,3 @@
+Coloque aqui as 7 ilustrações do trailer feitas no Leonardo, com estes nomes:
+clima_romance.png, clima_suspense.png, clima_bastidores.png,
+twist_ceia.png, twist_carta.png, twist_cachorros.png, encerramento.png

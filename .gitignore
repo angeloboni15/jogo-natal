@@ -1,0 +1,16 @@
+# pacotes originais compactados (o jogo usa as pastas extraídas)
+*.zip
+node_modules/
+__pycache__/
+
+# dos pacotes de cenário, só vai para o GitHub o que o jogo usa (tamanho 16x16)
+assets/tiles/modern-interiors/*
+!assets/tiles/modern-interiors/LICENSE.txt
+!assets/tiles/modern-interiors/Interiors_free/
+assets/tiles/modern-interiors/Interiors_free/*
+!assets/tiles/modern-interiors/Interiors_free/16x16/
+assets/tiles/serene-village/*
+!assets/tiles/serene-village/Serene_Village_16x16.png
+!assets/tiles/serene-village/Animated stuff/
+assets/tiles/serene-village/Animated stuff/*
+!assets/tiles/serene-village/Animated stuff/*_16x16.png
