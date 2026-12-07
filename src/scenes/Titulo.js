@@ -4,7 +4,7 @@ import { estado, temSave, recomecar } from '../data/estado.js';
 import { criarBotao } from '../ui/Botao.js';
 import { ehCelular, entrarTelaCheia } from '../ui/TelaCheia.js';
 import { PECAS, registrarPecas, desenharChao, enfeitarCasa } from '../mapa/cenario.js';
-import { criarLuz, Neve } from '../mapa/clima.js';
+import { COR_DAS_LUZES, criarLuz, Neve } from '../mapa/clima.js';
 
 const HORIZONTE = 176;
 
@@ -47,6 +47,10 @@ export class Titulo extends Phaser.Scene {
     this.add.sprite(LARGURA / 2, 208, 'arvore').setOrigin(0.5, 1).setDepth(208).play('arvore');
     luzes.push({ x: LARGURA / 2, y: 166, raio: 105, forca: 1, halo: 48 });
     this.add.sprite(168, 226, 'hachi').setOrigin(0.5, 1).setDepth(226).play('hachi');   // os outros dois são surpresa de cada mundo
+    for (const [x, y] of [[20, 226], [128, 222], [352, 222], [458, 226]]) {
+      this.add.sprite(x, y, 'pinheirinho').setOrigin(0.5, 1).setDepth(y).play('pinheirinho');
+      luzes.push({ x, y: y - 18, raio: 40, forca: 0.7, cor: COR_DAS_LUZES[(x + y) % 4], halo: 20 });
+    }
     this.add.image(194, 227, 'ela', 0).setOrigin(0.5, 1).setDepth(227);
     [[216, 0], [264, 2]].forEach(([x, q]) => this.add.image(x, 212, 'presentes', q).setOrigin(0.5, 1).setDepth(212));
     criarLuz(this, LARGURA, ALTURA, luzes);
@@ -85,9 +89,11 @@ export class Titulo extends Phaser.Scene {
     if (this.saindo) return;
     this.saindo = true;
     if (ehCelular()) entrarTelaCheia();
-    const destino = this.scene.manager.keys[estado.cena] ? estado.cena : 'Teste';
+    const destino = temSave() ? estado.cena : 'Abertura';
+    if (!temSave()) recomecar();
     this.cameras.main.fadeOut(350, 35, 38, 74);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(destino));
+    // O {} limpa a entrada da visita anterior; sem ele, "Continuar" não volta ao ponto salvo.
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(destino, {}));
   }
 
   update(tempo, delta) { this.neve.update(tempo, delta); }

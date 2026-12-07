@@ -12,7 +12,7 @@ Gênero: Micro-RPG narrativo com puzzles | Plataforma: Android (Chrome) · PWA �
 - **Arte com custo zero (seção 3, v2.2):** cenários de pacotes gratuitos, personagens e itens desenhados pelo próprio Claude em código, ilustrações no Leonardo AI. Nenhuma ferramenta paga.
 - **Plataforma:** Android (Chrome), instalável como app (PWA), com tela cheia e paisagem travada.
 - **Carta física:** passa a ser lembrança. Ela não precisa decifrar nada; o jogo mostra a carta traduzida.
-- **Cara de capuz (v2.3):** anônimo e discreto. Só duas pistas sobre ele: a meia do Corinthians e o HB20 estacionado torto.
+- **Cara de capuz (v2.3):** anônimo e discreto. Só duas pistas sobre ele: o manto do Corinthians e o HB20 estacionado torto.
 - **Personagens (v2.3):** protagonista e cachorros redesenhados a partir das fotos reais. A base pronta está na pasta `arte-base/`.
 - **Poema:** saem os versos prontos para escolher; ela escreve o próprio verso, como no filme.
 - **Mapas:** cada mapa agora tem um layout (seção 6).
@@ -128,7 +128,7 @@ soft dark outline, warm winter palette, Stardew Valley inspired
 
 ### O Cara de Capuz (anônimo)
 
-Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas aparecem: o Carteiro viu uma meia do Corinthians por baixo do capuz, e tem um HB20 estacionado torto na vila. A identidade fica para a carta e para os créditos.
+Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas aparecem: o Carteiro viu o manto do Corinthians por baixo do capuz, e tem um HB20 estacionado torto na vila. A identidade fica para a carta e para os créditos.
 
 ## 6. Mapas, Mecânicas e Diálogos
 
@@ -136,7 +136,7 @@ Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas ap
 
 **Ambientação:** 100% natalina: neve caindo, luzinhas quentes, árvore de Natal gigante na praça, casinhas, lojinhas e presentes. Contém a casa dela (início e fim), a praça e os três caminhos para os mundos. Tamanho aproximado: 40×28 tiles.
 
-**Vila viva (pedido do Angelo, 07/12):** o mapa final tem que ser bem mais cheio e colorido que o mapinha de teste: muitas luzes de Natal coloridas (casas, árvores, cercas, caminhos), enfeites variados, lojinhas e moradores pela praça, além do Carteiro. Cachorros: um por mapa, nunca juntos. Na vila e na tela de título aparece só o Hachi.
+**Vila viva (pedido do Angelo, 07/12):** o mapa final tem que ser bem mais cheio e colorido que o mapinha de teste: muitas luzes de Natal coloridas (casas, árvores, cercas, caminhos), enfeites variados, lojinhas e moradores pela praça, além do Carteiro. Cachorros: um por mapa, nunca juntos. Na vila e na tela de título aparece só o Hachi. Os moradores conversam sobre o Natal e não precisam seguir a regra de ouro da seção 1 (se alguma fala ficar cringe, o Angelo pede para trocar). Um vizinho traz a única piada interna: o cara de capuz quieto que "parece autista" (a fala termina aí). Não usar "vovó" no jogo: a senhora da praça é a "Veinha simpática". As casas dos outros não abrem: "Essa casa não é sua. Xô, enxerida!"
 
 ```text
                  [ ESTÚDIO ]  (norte)
@@ -176,7 +176,7 @@ Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas ap
 >
 > Pediu pra avisar que deixou coisas pra você: no pomar a oeste, no estúdio ao norte e na academia a leste. A ordem tanto faz.
 >
-> Não vi o rosto. Mas por baixo do capuz dava pra ver um meião do Corinthians.
+> Não vi o rosto, mas por baixo do capuz tava com o manto do Corinthians.
 
 > **CARTEIRO — 1 OU 2 FRAGMENTOS**
 >
@@ -313,13 +313,13 @@ Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas ap
 | Elemento | Localização | Papel / interação |
 |---|---|---|
 | Protagonista | Jogável em todo o mapa | Inspirada nela: cachos castanho-avermelhados, bochechas rosadas, camisa de flanela xadrez verde, cachecol vermelho. |
-| Figura de capuz | Cutscene inicial | Nunca reaparece. Pistas: a meia do Corinthians (Carteiro) e o HB20 torto. |
+| Figura de capuz | Cutscene inicial | Nunca reaparece. Pistas: o manto do Corinthians (Carteiro) e o HB20 torto. |
 | Hachi | Vila, perto da casa | "O Hachi está te olhando como se você devesse um petisco." |
 | Slinky | Mundo do Maracujá | "O Slinky está claramente tentando roubar uma trufa de maracujá." |
 | Doguinho | Mundo do Cinema | "O Doguinho está na frente da câmera e não pretende sair." |
-| The Big Bang Theory | Casa dela | Sofá com lugar marcado: "Esse é o meu lugar." |
-| The Sims | Casa dela | Abajur com losango verde: "Humor: +100." |
-| Rádio | Casa dela | Abre a playlist de vocês no Spotify. A trilha do jogo são as versões feitas no Suno. |
+| The Big Bang Theory | Casa dela | Sofá com almofada e bilhete do Dr. Sheldon Cooper: "Esse é o MEU lugar.", seguido de "Bazinga!" |
+| The Sims | Casa dela | Abajur com o losango verde flutuando em cima. Só visual, sem interação. |
+| Rádio | Casa dela | Abre a playlist de vocês no Spotify: https://open.spotify.com/playlist/2d1vHTsVRYSjldZR4cqS63 . A trilha do jogo são as versões feitas no Suno. |
 | HB20 torto | Vila | "Um HB20 estacionado torto na neve. O dono deve estar ocupado com algo muito importante." |
 
 ## 8. Áudio
@@ -369,7 +369,7 @@ Não comece as etapas seguintes. No fim, me diga como testar no celular.
 
 - [ ] O QR abre o jogo pela câmera do celular dela (ou de um Android igual).
 - [ ] O botão "Instalar jogo" aparece e o ícone vai para a tela inicial.
-- [ ] Abre em paisagem e em tela cheia.
+- [ ] Abre em paisagem e em tela cheia. (Tela cheia ok no S23 do Angelo em 07/12; falta conferir no celular dela.)
 - [ ] O som começa depois do toque; o mudo funciona.
 - [ ] Fechar no meio e abrir de novo mantém o progresso.
 - [ ] O joystick é confortável e os textos são legíveis sem zoom.
@@ -384,8 +384,9 @@ O Claude avisa o Angelo no começo de cada etapa do que ela precisa, e de novo q
 - [x] **Nome dela no jogo:** Rayh (slide 3 do trailer e tela final).
 - [x] **Pacote de tiles:** Serene Village + Modern Interiors (LimeZu).
 - [x] **Conta no GitHub** criada.
-- [ ] **Link da playlist** no Spotify, para o rádio da casa (Etapa 2, até 10/12).
-- [ ] **Falas dos moradores da vila** (opcional): piadas internas curtas (Etapa 2, até 10/12).
+- [x] **Link da playlist** no Spotify, para o rádio da casa (está na seção 7).
+- [x] **Falas dos moradores da vila:** conversa leve de Natal, em `src/data/textos.js`.
+- [x] **Cor do HB20:** o de verdade é branco, mas o desenho prata fica como está (decisão do Angelo).
 - [ ] **7 ilustrações do trailer** no Leonardo AI (Etapa 4, até 14/12).
 - [ ] **Texto da carta** (Etapa 6, até 18/12).
 - [ ] **5 faixas do Suno** e **ilustração de fundo da tela final** (Etapa 6, até 18/12).

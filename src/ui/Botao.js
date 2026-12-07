@@ -13,8 +13,10 @@ export function criarBotao(cena, x, y, rotulo, aoTocar, { largura = 150, altura 
   desenha(false);
   const t = texto(cena, 0, 0, rotulo, tamanho, { color: CORES.tinta, fontStyle: '600' }).setOrigin(0.5);
   const botao = cena.add.container(x, y, [g, t]).setSize(largura + 8, altura + 12).setInteractive({ useHandCursor: true });
-  botao.on('pointerdown', () => { desenha(true); t.y = 2; });
-  botao.on('pointerout', () => { desenha(false); t.y = 0; });
-  botao.on('pointerup', () => { desenha(false); t.y = 0; aoTocar(); });
+  let apertado = false;                      // só vale se o toque começou no próprio botão
+  const solta = () => { apertado = false; desenha(false); t.y = 0; };
+  botao.on('pointerdown', () => { apertado = true; desenha(true); t.y = 2; });
+  botao.on('pointerout', solta);
+  botao.on('pointerup', () => { const valeu = apertado; solta(); if (valeu) aoTocar(); });
   return botao;
 }

@@ -1,5 +1,6 @@
-import { cameraFixa, LARGURA } from '../config.js';
+import { CORES, cameraFixa, LARGURA, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
+import { objetivoAtual } from '../data/objetivo.js';
 import { Joystick } from '../ui/Joystick.js';
 import { BotaoAcao } from '../ui/BotaoAcao.js';
 import { Dialogo } from '../ui/Dialogo.js';
@@ -18,6 +19,9 @@ export class Interface extends Phaser.Scene {
     this.acao = new BotaoAcao(this, () => this.events.emit('acao'));
     this.menu = criarBotao(this, LARGURA - 36, 20, TEXTOS.avisos.menu, () => this.mapa.sair(), { largura: 52, altura: 22, tamanho: 13 });
     this.cheia = criarBotao(this, LARGURA - 112, 20, TEXTOS.avisos.telaCheia, entrarTelaCheia, { largura: 80, altura: 22, tamanho: 13 });
+    this.placa = this.add.graphics();
+    this.objetivo = texto(this, 18, 20, '', 13, { fontStyle: '600' }).setOrigin(0, 0.5);
+    this.mostrado = null;
     this.dialogo = new Dialogo(this);
 
     // Teclado, para testar no computador: setas ou WASD + espaço.
@@ -42,18 +46,32 @@ export class Interface extends Phaser.Scene {
     return v.lengthSq() ? v.normalize() : this.joystick.direcao;
   }
 
-  falar(conversa, aoTerminar, emCima) {
+  falar(conversa, aoTerminar, opcoes) {
     this.controles(false);
-    this.dialogo.abrir(conversa, () => { this.controles(true); aoTerminar?.(); }, emCima);
+    this.dialogo.abrir(conversa, (r) => { this.controles(true); aoTerminar?.(r); }, opcoes);
   }
 
   controles(sim) {
     this.joystick.mostrar(sim);
     this.acao.mostrar(sim);
     this.menu.setVisible(sim);
+    this.objetivo.setVisible(sim);
+    this.placa.setVisible(sim);
+  }
+
+  /** Atualiza a plaquinha de objetivo; pisca quando muda. */
+  atualizarObjetivo() {
+    const novo = objetivoAtual(this.mapa.scene.key);
+    if (novo === this.mostrado) return;
+    const mudou = this.mostrado !== null;
+    this.mostrado = novo;
+    this.objetivo.setText(novo);
+    this.placa.clear().fillStyle(CORES.nTinta, 0.8).fillRoundedRect(8, 9, this.objetivo.width + 20, 22, 6);
+    if (mudou) this.tweens.add({ targets: [this.placa, this.objetivo], alpha: { from: 0.2, to: 1 }, duration: 260, repeat: 2 });
   }
 
   update() {
+    this.atualizarObjetivo();
     this.cheia.setVisible(!this.dialogo.aberto && ehCelular() && !emTelaCheia());
   }
 }

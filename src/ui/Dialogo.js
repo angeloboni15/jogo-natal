@@ -1,4 +1,5 @@
 import { CORES, LARGURA, ALTURA, texto } from '../config.js';
+import { Escolha } from './Escolha.js';
 
 const CAIXA = { x: 20, y: 184, l: LARGURA - 40, a: 74 };
 const LINHAS = 3;
@@ -9,6 +10,7 @@ export class Dialogo {
   constructor(cena) {
     this.cena = cena;
     this.aberto = false;
+    this.escolha = new Escolha(cena);
     const g = cena.add.graphics();
     g.fillStyle(CORES.nTinta).fillRoundedRect(CAIXA.x - 3, CAIXA.y - 3, CAIXA.l + 6, CAIXA.a + 8, 8);
     g.fillStyle(CORES.nMadeira).fillRoundedRect(CAIXA.x, CAIXA.y, CAIXA.l, CAIXA.a, 6);
@@ -26,8 +28,13 @@ export class Dialogo {
     this.corpo = cena.add.container(0, 0, [this.area, g, this.placa, this.nome, this.fala, this.seta]).setDepth(50).setVisible(false);
   }
 
-  /** emCima: mostra o balão no alto da tela, para não cobrir quem está embaixo. */
-  abrir({ nome, falas }, aoTerminar, emCima = false) {
+  /**
+   * emCima: mostra o balão no alto da tela, para não cobrir quem está embaixo.
+   * perguntar: no fim mostra [Sim] [Não], e aoTerminar recebe true ou false.
+   */
+  abrir({ nome, falas }, aoTerminar, { emCima = false, perguntar = false } = {}) {
+    this.emCima = emCima;
+    this.perguntar = perguntar;
     this.corpo.y = emCima ? 24 - CAIXA.y : 0;
     this.area.y = -this.corpo.y;
     this.aoTerminar = aoTerminar;
@@ -68,17 +75,21 @@ export class Dialogo {
     this.relogio?.remove();
     this.relogio = null;
     this.fala.setText(this.paginas[this.pagina]);
-    this.seta.setVisible(true);
+    const ultima = this.pagina + 1 === this.paginas.length;
+    this.seta.setVisible(!(ultima && this.perguntar));
+    if (ultima && this.perguntar) this.escolha.abrir(this.emCima, (sim) => this.fechar(sim));
   }
 
   avancar() {
-    if (!this.aberto) return;
+    if (!this.aberto || this.escolha.aberta) return;
     if (this.relogio) this.completar();
     else if (this.pagina + 1 < this.paginas.length) this.mostrarPagina(this.pagina + 1);
-    else {
-      this.aberto = false;
-      this.corpo.setVisible(false);
-      this.aoTerminar?.();
-    }
+    else this.fechar();
+  }
+
+  fechar(resposta) {
+    this.aberto = false;
+    this.corpo.setVisible(false);
+    this.aoTerminar?.(resposta);
   }
 }

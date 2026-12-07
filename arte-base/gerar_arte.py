@@ -360,6 +360,7 @@ def gera_inverno():
             if px[x, y] in GRAMA:
                 px[x, y] = GRAMA[px[x, y]]
     neve_nos_telhados(im)
+    congela_lago(im)
     im.save(caminho("assets", "tiles", "inverno", "Serene_Village_inverno_16x16.png"))
 
 
@@ -561,6 +562,520 @@ def gera_natal():
     ])
 
 
+# ====================================================================
+# ETAPA 2: moradores, cara de capuz, HB20, barraquinhas e mais enfeites
+# ====================================================================
+# Nas grades abaixo, os números são trocados pela cor de cada personagem:
+# 1 2 roupa (clara/escura) · 4 5 detalhe (gorro/cachecol) · 6 calça · 7 bota · 8 9 0 cabelo (claro/médio/escuro)
+PAL["Z"] = cor("#f8d239")
+
+
+def grade_cores(linhas, cores):
+    guardado = dict(PAL)
+    PAL.update({k: cor(v) for k, v in cores.items()})
+    im = grade(linhas)
+    PAL.clear()
+    PAL.update(guardado)
+    return im
+
+
+ROSTO = [
+    "K9990SSSSSS0990K", "K990SSSSSSSS090K", "KK0SSSSSSSSSS0KK", ".KSSSESSSSESSSK.",
+    ".KSSSESSSSESSSK.", ".KSBBSSSSSSBBSK.", "..KsSSSSSSSSsK..",
+]
+CORPO = [
+    "...K44444444K...", "..K1445555441K..", ".K112144441211K.", ".K112111111211K.", ".KSK21111112KSK.",
+    "..KK22222222KK..", "...K66666666K...", "...K666KK666K...", "...K77K..K77K...", "....KK....KK....",
+]
+TOPOS = {
+    "curto": ["................", ".....kkkkkk.....", "...kk888888kk...", "..k8888889999k..", ".k888999999999k.",
+              ".k899999999999k.", "k99999999999990K"],
+    "noel": ["......KKKK......", "....KK4444KKKK..", "...K444444445WWK", "..K4444444455WWK", ".K44444444445KK.",
+             "KWWWWWWWWWWWWWWK", "KwWWwWWwWWwWWwwK"],
+    "gorro": ["......KWWK......", "....KKKWWKKK....", "...K44444444K...", "..K4445444544K..", ".K444544454445K.",
+              ".K545454545454K.", "K55555555555555K"],
+    "quepe": ["................", "....KKKKKKKK....", "..KK11111111KK..", ".K111111111112K.", ".K11111ZZ11112K.",
+              "KK222222222222KK", ".KOOOOOOOOOOOOK."],
+    "coque": ["......KKKK......", ".....K8999K.....", "...KKK8990KKK...", "..k8888889999k..", ".k888999999999k.",
+              ".k899999999999k.", "k99999999999990K"],
+}
+
+
+def pessoa(topo, cores, longo=False, oculos=False, bigode=False, bolsa=False, crianca=False):
+    rosto, corpo = list(ROSTO), list(CORPO)
+    if longo:
+        rosto = ["K990SSSSSSSS099K", "K990SSSSSSSS099K", "K90SSSSSSSSSS09K", "K90SSESSSSESS09K", "K90SSESSSSESS09K",
+                 "K90BBSSSSSSBB09K", "K990sSSSSSSs099K"]
+        corpo[0], corpo[1] = ".K904444444409K.", ".K914455554419K."
+    if oculos:
+        rosto[3] = ".KSqqqSSSSqqqSK."
+        rosto[4] = ".KSqEqSSSSqEqSK."
+    if bigode:
+        rosto[5] = ".KSB88888888BSK."
+    if crianca:
+        corpo = corpo[:3] + corpo[4:6] + corpo[6:]
+    if bolsa:
+        corpo[2] = ".K1121444NN211K."
+        corpo[3] = ".K11211NNNNN11K."
+        corpo[4] = ".KSK211NnNnNKSK."
+        corpo[5] = "..KK222NNNNNKK.."
+    linhas = TOPOS[topo] + rosto + corpo
+    linhas = [VAZIA] * (24 - len(linhas)) + linhas
+    im = grade_cores(linhas, cores)
+    desce = 24 - len(corpo)                  # onde a cabeça encontra o corpo
+    respira = Image.new("RGBA", (16, 24))
+    respira.alpha_composite(im.crop((0, desce + 1, 16, 24)), (0, desce + 1))
+    respira.alpha_composite(im.crop((0, 0, 16, desce)), (0, 1))
+    return [im, respira]
+
+
+def gera_moradores():
+    azul = {"1": "#50a7e8", "2": "#406ac5", "4": "#f8d239", "5": "#d99a2b", "6": "#46465e", "7": "#8e5a41"}
+    cab = {"preto": {"8": "#6c6e85", "9": "#555157", "0": "#46434f"}, "loiro": {"8": "#f1ce8e", "9": "#dba958", "0": "#b5804a"},
+           "castanho": {"8": "#ba8d5e", "9": "#8d6a4c", "0": "#6f4f43"}, "branco": {"8": "#ffffff", "9": "#e4deea", "0": "#bdb4c8"},
+           "ruivo": {"8": "#f2a05a", "9": "#d0743c", "0": "#a5532f"}}
+    roupa = lambda a, b, c, d, calca="#565972", bota="#8e5a41": {"1": a, "2": b, "4": c, "5": d, "6": calca, "7": bota}
+    negra = {"S": "#b5775a", "s": "#96593f", "B": "#b85a4c"}
+    folha_s("carteiro", pessoa("quepe", {**azul, **cab["castanho"]}, bigode=True, bolsa=True))
+    folha_s("vovo", pessoa("coque", {**roupa("#b57bc8", "#8a559e", "#f6ae9f", "#d98a80", "#8a559e"), **cab["branco"]}, oculos=True))
+    folha_s("cantor", pessoa("noel", {**roupa("#e63f38", "#ba2d2f", "#e63f38", "#ba2d2f"), **cab["preto"], **negra}))
+    folha_s("chocolate", pessoa("gorro", {**roupa("#f1ce8e", "#c78c59", "#e63f38", "#ba2d2f"), **cab["ruivo"]}, longo=True))
+    folha_s("doceiro", pessoa("curto", {**roupa("#ffffff", "#c6bdd5", "#4f9a72", "#34594f"), **cab["preto"]}, bigode=True))
+    folha_s("luzes", pessoa("gorro", {**roupa("#5dc2a3", "#3f8f80", "#f8d239", "#d99a2b"), **cab["preto"], **negra}, longo=True))
+    folha_s("menino", pessoa("gorro", {**roupa("#f2a03d", "#cc7429", "#50a7e8", "#406ac5"), **cab["loiro"]}, crianca=True))
+    folha_s("vizinho", pessoa("curto", {**roupa("#70a858", "#4e6e61", "#e63f38", "#ba2d2f"), **cab["castanho"]}))
+
+
+def folha_s(nome, quadros, pasta="sprites"):
+    w, h = quadros[0].size
+    f = Image.new("RGBA", (w * len(quadros), h))
+    for i, q in enumerate(quadros):
+        f.paste(q, (i * w, 0))
+    f.save(caminho("assets", pasta, nome + ".png"))
+
+
+# -------------------------------------------------------- cara de capuz
+CAPUZ_TOPO = [".....KKKKKK.....", "...KK111111KK..."]
+CAPUZ_FRENTE = CAPUZ_TOPO + [
+    "..K1111111122K..", ".K111111111122K.", ".K111222222112K.", "K1112OOOOOO2112K", "K112OOOOOOOO212K",
+    "K12OOOOOOOOOO22K", "K12OOOOOOOOOO22K", "K12OOOOOOOOOO22K", "K12OOOOOOOOOO22K", "K112OOOOOOOO212K",
+    ".K112OOOOOO212K.", "..K1122222212K..", "...K11111112K...", "..K1111WW1112K..", ".K112111111212K.",
+    ".K112111111212K.", ".KOK21111112KOK.", "..KKWWOWWOWWKK..",
+]
+CAPUZ_COSTAS = CAPUZ_TOPO + [
+    "..K1111111122K..", ".K111111111122K.", ".K111111111122K.", "K11111111111122K", "K11111111111122K",
+    "K11111111111222K", "K11111111111222K", "K11111111111222K", "K11111111112222K", "K11111111122222K",
+    ".K112222222222K.", "..K2222222222K..", "...K11111112K...", "..K1111111112K..", ".K112111111212K.",
+    ".K112111111212K.", ".KOK21111112KOK.", "..KKWWOWWOWWKK..",
+]
+CAPUZ_LADO = CAPUZ_TOPO + [
+    "..K1111111112K..", ".K11111111122K..", ".K111111111222K.", "K1111111112OOOK.", "K111111112OOOOK.",
+    "K11111112OOOOOK.", "K11111112OOOOOK.", "K11111112OOOOOK.", "K11111112OOOOOK.", "K111111112OOOOK.",
+    ".K11111112OOOK..", "..K111111222K...", "...K1111112K....", "....K111112K....", "....K112112K....",
+    "....K112112K....", "....K112OO2K....", "....KWWOWWWK....",
+]
+# a barra branca por baixo do moletom é o manto do Corinthians
+CAPUZ_PERNAS = {"parada": ["...K66666666K...", "...K66KKKK66K...", "...KOOK..KOOK...", "....KK....KK...."],
+                "a": ["...K66666666K...", "...K66KKK66K....", "...KOOK..KK.....", "....KK.........."]}
+CAPUZ_PERNAS_LADO = {"parada": ["....K666666K....", ".....K6666K.....", ".....KOOOOK.....", "......KKKK......"],
+                     "a": ["....K666666K....", "...K66KK666K....", "...KOOK.KOOOK...", "....KK...KKK...."],
+                     "b": ["....K666666K....", "....K66K666K....", "....KOOKOOOK....", ".....KK.KKK....."]}
+
+
+def gera_capuz():
+    cores = {"1": "#5d6296", "2": "#454a78", "6": "#46465e"}
+    P, L = CAPUZ_PERNAS, CAPUZ_PERNAS_LADO
+    linhas = []
+    for tronco in (CAPUZ_FRENTE, CAPUZ_COSTAS):
+        linhas.append([tronco + P["parada"], passo(tronco, P["a"]), passo(tronco, inverte(P["a"]))])
+    lado = [CAPUZ_LADO + L["parada"], passo(CAPUZ_LADO, L["a"]), passo(CAPUZ_LADO, L["b"])]
+    ordem = [linhas[0], [inverte(q) for q in lado], lado, linhas[1]]
+    f = Image.new("RGBA", (48, 96))
+    for y, l in enumerate(ordem):
+        for x, q in enumerate(l):
+            f.paste(grade_cores(q, cores), (x * 16, y * 24))
+    f.save(caminho("assets", "sprites", "capuz.png"))
+
+
+# ------------------------------------------------------------------ HB20
+def hb20():
+    """Hatch visto de frente/cima, entortado linha por linha: estacionado na diagonal."""
+    W, H = 30, 50
+    im = Image.new("RGBA", (W, H))
+    px = im.load()
+    claro, medio, escuro, vidro, vidro2 = map(cor, ("#e4e6f0", "#c2c6d8", "#9297b0", "#4b5a80", "#7f9cc4"))
+
+    def ret(x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                px[x, y] = c
+    ret(3, 3, 26, 42, medio)
+    ret(4, 2, 25, 2, medio)
+    ret(3, 3, 5, 40, claro)
+    ret(24, 3, 26, 42, escuro)
+    ret(6, 3, 23, 5, vidro)                    # vidro de trás
+    ret(7, 7, 22, 20, NEVE["a"])               # neve acumulada no teto
+    ret(7, 18, 22, 20, NEVE["sombra"])
+    ret(9, 6, 19, 6, NEVE["a"])
+    for y in range(21, 28):                    # para-brisa
+        a = 7 - (y - 21) // 3
+        ret(a, y, 29 - a, y, vidro)
+    for d in range(5):
+        px[11 + d, 26 - d] = px[12 + d, 26 - d] = vidro2
+    ret(4, 8, 4, 19, vidro)
+    ret(25, 8, 25, 19, vidro)
+    ret(6, 29, 23, 36, claro)                  # capô
+    ret(14, 29, 14, 36, medio)
+    ret(3, 37, 26, 37, escuro)
+    ret(4, 38, 25, 45, medio)                  # frente
+    ret(9, 39, 20, 42, cor("#2c2a3c"))         # grade
+    ret(13, 40, 16, 41, claro)
+    ret(4, 38, 7, 40, ACESA)                   # faróis
+    ret(22, 38, 25, 40, ACESA)
+    ret(11, 44, 18, 45, cor("#ffffff"))        # placa
+    ret(1, 22, 2, 24, escuro)                  # retrovisores
+    ret(27, 22, 28, 24, escuro)
+    for y0 in (9, 33):                         # pneus
+        ret(2, y0, 2, y0 + 7, cor("#2c2a3c"))
+        ret(27, y0, 27, y0 + 7, cor("#2c2a3c"))
+    ret(4, 46, 8, 47, cor("#2c2a3c"))
+    ret(21, 46, 25, 47, cor("#2c2a3c"))
+    im = contorna(im)
+    torto = Image.new("RGBA", (W + 18, H))
+    for y in range(H):
+        torto.paste(im.crop((0, y, W, y + 1)), (int(round(16 - y * 0.32)) + 1, y))
+    return torto
+
+
+# -------------------------------------------------------- barracas e enfeites
+def barraca(c1, c2, itens):
+    """Barraquinha 48x46 com vão aberto para o vendedor aparecer atrás do balcão."""
+    W, H = 48, 46
+    im = Image.new("RGBA", (W, H))
+    px = im.load()
+    a, b, sa, sb = cor(c1[0]), cor(c2[0]), cor(c1[1]), cor(c2[1])
+    for x in (3, 4, 43, 44):
+        for y in range(12, 44):
+            px[x, y] = cor("#b5754d") if x in (3, 43) else cor("#8e5a41")
+    for y in range(28, 44):
+        for x in range(2, 46):
+            if y < 32:
+                px[x, y] = cor("#e0b870") if y < 31 else cor("#b5754d")
+            else:
+                px[x, y] = cor("#8e5a41") if x % 8 == 1 else (cor("#c78c59") if y < 41 else cor("#b5754d"))
+    for y in range(1, 15):
+        for x in range(1, 47):
+            faixa = (x - 1) // 6 % 2
+            if y >= 12 and (y - 12) > [1, 2, 2, 2, 2, 1][(x - 1) % 6]:
+                continue
+            px[x, y] = (b if faixa else a) if y < 11 else (sb if faixa else sa)
+    for x in range(1, 47):                     # neve no toldo
+        for y in range(1, 4 + [0, 1, 1, 2, 1, 0, 0][x % 7]):
+            px[x, y] = NEVE["luz"] if y < 3 else NEVE["sombra"]
+    im = contorna(im)
+    px = im.load()
+    for x0, desenho, cores in itens:
+        for y, l in enumerate(desenho):
+            for x, c in enumerate(l):
+                if c != ".":
+                    px[x0 + x, 31 - len(desenho) + y] = cor(cores[c])
+    for i, x in enumerate(range(5, 44, 6)):    # luzinhas no balcão
+        c = LUZES[i % 4][0]
+        for dx in (0, 1):
+            px[x + dx, 34], px[x + dx, 35] = K, c
+    return im
+
+
+CANECA = (["KKKK..", "KNNKK.", "KRRK.K", "KRRKK.", "KKKK.."], {"K": "#3a3a50", "N": "#6b3b26", "R": "#ffffff"})
+PANETONE = ([".KKKK.", "KTTTTK", "KTrTTK", "KNNNNK", "KNNNNK", ".KKKK."], {"K": "#3a3a50", "T": "#e0a45c", "r": "#ba2d2f", "N": "#b5754d"})
+BISCOITO = ([".KK.", "KTTK", "KWTK", ".KK."], {"K": "#3a3a50", "T": "#c78c59", "W": "#ffffff"})
+
+
+def pinheirinho(quadro):
+    W, H = 24, 38
+    im = Image.new("RGBA", (W, H))
+    px = im.load()
+    for y in range(31, 36):
+        for x in range(10, 14):
+            px[x, y] = cor("#b5754d") if x < 12 else cor("#8e5a41")
+    for topo, base, meia in ((17, 33, 10), (9, 24, 8), (3, 15, 5)):
+        for x in range(W):
+            d = abs(x - 11.5)
+            if d > meia:
+                continue
+            ini = topo + int(d / meia * (base - topo - 4))
+            fim = base - int((d / meia) ** 2 * 2) - (x % 3 == 0)
+            for y in range(ini, fim):
+                tom = 2.6 - (y - topo) / (base - topo) * 1.5 - (x - 11.5) / meia * 0.8
+                px[x, y] = VERDES[max(0, min(3, int(round(tom))))]
+            px[x, ini] = NEVE["luz"]
+            if x % 2 == 0:
+                px[x, ini + 1] = NEVE["sombra"]
+    im = contorna(im)
+    px = im.load()
+    for i, (x, y) in enumerate(((11, 9), (8, 14), (14, 15), (6, 21), (11, 20), (16, 22), (4, 29), (9, 28), (14, 29), (18, 29))):
+        forte, fraca = LUZES[i % 4]
+        on = (i + quadro) % 2 == 0
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            px[x + dx, y + dy] = forte if on else fraca
+        if on:
+            px[x, y] = ACESA
+    for dx, dy in ((0, -1), (-1, 0), (0, 0), (1, 0), (0, 1)):
+        px[12 + dx, 2 + dy] = cor("#f8d239")
+    return im
+
+
+def luzes_da_arvore(quadro):
+    """Pisca-pisca para colocar por cima das árvores 32x48 do Serene Village."""
+    im = Image.new("RGBA", (32, 48))
+    px = im.load()
+    n = 0
+    for k0, amp in ((13, 9), (21, 13), (29, 12)):
+        for i in range(-amp, amp + 1):
+            x, y = 16 + i, k0 + int(round(3 * math.cos(i / amp * 1.5)))
+            if i % 2:
+                px[x, y] = cor("#455c5b")
+            if (i + amp) % 5 == 0 and x < 31:
+                forte, fraca = LUZES[n % 4]
+                on = (n + quadro) % 2 == 0
+                for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                    px[x + dx, y + dy] = forte if on else fraca
+                if on:
+                    px[x, y] = ACESA
+                n += 1
+    return im
+
+
+def lampadinhas():
+    """Lâmpadas coloridas de jardim, uma cor por quadro (8x12)."""
+    out = []
+    for forte, fraca in LUZES:
+        im = Image.new("RGBA", (8, 12))
+        px = im.load()
+        for y, (a, b) in enumerate(((3, 4), (2, 5), (2, 5), (2, 5), (3, 4))):
+            for x in range(a, b + 1):
+                px[x, y + 1] = forte if x < 5 else fraca
+        px[3, 2] = ACESA
+        for y in range(6, 11):
+            px[3, y], px[4, y] = cor("#6c6e85"), cor("#565972")
+        out.append(contorna(im))
+    return out
+
+
+def bengala():
+    im = Image.new("RGBA", (12, 22))
+    px = im.load()
+    pontos = [(3, y) for y in range(20, 5, -1)] + [(3, 5), (4, 3), (5, 2), (6, 2), (7, 3), (8, 4), (8, 5), (8, 6)]
+    for i, (x, y) in enumerate(pontos):
+        c = cor("#e63f38") if i // 2 % 2 else cor("#ffffff")
+        for dx in (0, 1):
+            for dy in (0, 1):
+                if y + dy < 21:
+                    px[x + dx - 1, y + dy] = c
+    im = contorna(im)
+    px = im.load()
+    for x, y in ((2, 9), (3, 10), (4, 10), (5, 9), (3, 11), (5, 11), (2, 11)):
+        px[x, y] = cor("#4f9a72")
+    return im
+
+
+def boneco():
+    im = Image.new("RGBA", (22, 30))
+    px = im.load()
+    for cy, r in ((22, 7.2), (12, 5.6)):
+        for y in range(30):
+            for x in range(22):
+                d = math.hypot(x - 10.5, (y - cy) * 1.05)
+                if d < r:
+                    lado = (x - 10.5) / r + (y - cy) / r
+                    px[x, y] = NEVE["luz"] if lado < 0.2 else (NEVE["b"] if lado < 0.8 else NEVE["sombra"])
+    for x in range(6, 16):
+        px[x, 17] = PAL["R"]
+        px[x, 16] = PAL["R"] if x % 3 else PAL["r"]
+    for y in range(18, 22):
+        px[13, y], px[14, y] = PAL["R"], PAL["r"]
+    for x in range(5, 17):
+        px[x, 7] = cor("#46465e")
+    for y in range(1, 7):
+        for x in range(7, 15):
+            px[x, y] = cor("#565972") if x < 10 else cor("#46465e")
+    for x in range(7, 15):
+        px[x, 6] = PAL["R"]
+    im = contorna(im)
+    px = im.load()
+    px[8, 11] = px[13, 11] = px[8, 12] = px[13, 12] = K
+    for x in (10, 11, 12, 13):
+        px[x, 13] = cor("#f28c28")
+    px[10, 21] = px[10, 24] = K
+    for i in range(4):
+        px[3 - i if i < 3 else 1, 19 - i] = cor("#8e5a41")
+        px[18 + min(i, 2), 19 - i] = cor("#8e5a41")
+    return im
+
+
+def rena(quadro):
+    """Rena feita de arame com luzinhas douradas."""
+    desenho = [
+        "..G.G......G.G..........", "..G.G.G..G.G.G..........", "...GGG....GGG...........", ".....G....G.............",
+        ".....GGGGGG.............", "....GG....GG............", "...GG.K....G............", "..RR.......G............",
+        "..RR......GG............", "...GGGGG..G.............", ".......G..GGGGGGGGGGGG..", ".......G.............GG.",
+        ".......G..............GG", ".......G..............G.", ".......G..............G.", ".......GG............GG.",
+        "........GGGGGGGGGGGGGG..", "........G.G........G.G..", "........G.G........G.G..", "........G.G........G.G..",
+        "........G.G........G.G..", "........G.G........G.G..", "........GGG........GGG..",
+    ]
+    im = Image.new("RGBA", (24, 24))
+    n = 0
+    for y, l in enumerate(desenho):
+        for x, c in enumerate(l):
+            if c == "G":
+                im.putpixel((x, y + 1), ACESA if (n + quadro) % 3 == 0 else cor("#f2b22b"))
+                n += 1
+            elif c == "R":
+                im.putpixel((x, y + 1), cor("#fc5c46"))
+            elif c == "K":
+                im.putpixel((x, y + 1), K)
+    return im
+
+
+def arco(quadro):
+    """Arco de festão e luzes por cima do caminho (64x56)."""
+    W, H = 64, 56
+    im = Image.new("RGBA", (W, H))
+    px = im.load()
+    pts = [(4, y) for y in range(53, 24, -1)]
+    pts += [(31.5 - 27.5 * math.cos(t * math.pi / 60), 24 - 19 * math.sin(t * math.pi / 60)) for t in range(61)]
+    pts += [(59, y) for y in range(25, 54)]
+    for i, (x, y) in enumerate(pts):
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                if dx * dx + dy * dy <= 5 and 0 <= x + dx < W and 0 <= y + dy < H:
+                    px[int(x + dx), int(y + dy)] = VERDES[max(0, min(3, 2 - (dx + dy) // 2 + (i % 3 == 0)))]
+    im = contorna(im)
+    px = im.load()
+    for n, i in enumerate(range(2, len(pts) - 1, 5)):
+        x, y = int(pts[i][0]), int(pts[i][1])
+        forte, fraca = LUZES[n % 4]
+        on = (n + quadro) % 2 == 0
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            px[x + dx - 1, y + dy] = forte if on else fraca
+        if on:
+            px[x - 1, y] = ACESA
+    laco = ["RRR...RRR", "RrRRRRRrR", "RRRrrrRRR", "..RR.RR..", ".RR...RR."]
+    for y, l in enumerate(laco):
+        for x, c in enumerate(l):
+            if c != ".":
+                px[27 + x, 4 + y] = PAL[c]
+    return im
+
+
+def toldo(c1, c2):
+    """Toldo de lojinha 18x9 para pôr em cima das janelas."""
+    im = Image.new("RGBA", (20, 10))
+    px = im.load()
+    for x in range(1, 19):
+        faixa = (x - 1) // 3 % 2
+        for y in range(1, 8 + (1 if (x - 1) % 3 == 1 else 0)):
+            px[x, y] = cor(c2 if faixa else c1)
+        px[x, 1] = NEVE["luz"]
+    return contorna(im)
+
+
+def banco():
+    im = Image.new("RGBA", (30, 18))
+    px = im.load()
+    for x in range(2, 28):
+        for y in (2, 3, 6, 7):
+            px[x, y] = cor("#c78c59") if y % 2 == 0 else cor("#b5754d")
+        for y in range(9, 13):
+            px[x, y] = cor("#e0b870") if y < 11 else cor("#b5754d")
+        px[x, 1] = NEVE["luz"] if x % 9 < 6 else (0, 0, 0, 0)
+    for x in (4, 5, 24, 25):
+        for y in range(4, 16):
+            if px[x, y][3] == 0:
+                px[x, y] = cor("#565972")
+    return contorna(im)
+
+
+# ---------------------------------------------------------- casa da Rayh
+def cama():
+    W, H = 30, 42
+    im = Image.new("RGBA", (W, H))
+    px = im.load()
+    for y in range(1, 41):
+        for x in range(1, 29):
+            if y < 8 or y > 35:
+                px[x, y] = cor("#c78c59") if y in (1, 2, 36) else cor("#b5754d")
+            elif y < 17:
+                px[x, y] = cor("#ffffff") if 2 < x < 27 else cor("#d8d0e0")
+            elif y < 21:
+                px[x, y] = cor("#ffffff") if y < 20 else cor("#c6bdd5")
+            else:                                  # colcha xadrez
+                h, v = x // 4 % 2, y // 4 % 2
+                px[x, y] = cor(["#4f9a72", "#3f7d62", "#3f7d62", "#34594f"][h + 2 * v])
+    for y in range(9, 15):
+        for x in range(7, 23):
+            px[x, y] = cor("#f6f1fa") if y < 13 else cor("#c6bdd5")
+    return contorna(im)
+
+
+def radio():
+    return grade_cores([
+        "............K...", "...........K....", "..........K.....", ".KKKKKKKKKKKKKK.", "KNNNNNNNNNNNNNNK", "KNKKKKKNttttttNK",
+        "KNKxKxKNtRtttZNK", "KNKKxKKNttttttNK", "KNKxKxKNNNNNNNNK", "KNKKKKKNWNWNZZNK", "KnnnnnnnnnnnnnnK", ".KKKKKKKKKKKKKK.",
+    ], {})
+
+
+def losango():
+    """O losango verde do The Sims."""
+    linhas = ["....K....", "...K1K...", "...K1K...", "..K112K..", "..K112K..", ".K11223K.", ".K11223K.", "K1112233K"[:9],
+              ".K22233K.", ".K22233K.", "..K223K..", "..K223K..", "...K3K...", "...K3K...", "....K...."]
+    return grade_cores(linhas, {"1": "#b7f58a", "2": "#62d84e", "3": "#3aa04a"})
+
+
+def bilhete():
+    return grade_cores(["KKKKKKKKKK", "KttttttttK", "KtNNNNNNtK", "KttttttttK", "KtNNNNNttK", "KttttttttK", "KtNNNNttRK", "KtttttttrK",
+                        "KKKKKKKKKK"], {"t": "#fff6dc"})
+
+
+def nota():
+    return grade(["...KKKK.", "...KRRK.", "...KRKK.", "...KRK..", "KKKKRK..", "KRRRRK..", "KRRRK...", ".KKK...."])
+
+
+def congela_lago(im):
+    """O lago da vila congelado: só a água do laguinho 3x3 muda de cor."""
+    troca = {cor(a): cor(b) for a, b in (("#50a7e8", "#cdeaf7"), ("#4280dd", "#a9d3ec"), ("#4582c7", "#b6dcef"), ("#4d869b", "#93bfdc"),
+                                         ("#54dbf6", "#e6f7fd"), ("#bbeee9", "#ffffff"))}
+    px = im.load()
+    for y in range(0, 48):
+        for x in range(176, 224):
+            px[x, y] = troca.get(px[x, y], px[x, y])
+    for x0, y0, n in ((197, 20, 7), (203, 24, 4), (194, 29, 3)):       # riscos de patins
+        for i in range(n):
+            px[x0 + i, y0 - i // 2] = cor("#ffffff")
+
+
+def gera_etapa2():
+    gera_moradores()
+    gera_capuz()
+    folha("hb20", [hb20()])
+    verm, bege = ("#e63f38", "#ba2d2f"), ("#ffffff", "#d8d0e0")
+    folha("barraca_chocolate", [barraca(verm, bege, [(8, *CANECA), (16, *CANECA), (34, *CANECA)])])
+    folha("barraca_doces", [barraca(("#4f9a72", "#3a7558"), ("#fff0c8", "#e0c890"), [(7, *PANETONE), (14, *BISCOITO), (32, *BISCOITO), (37, *PANETONE)])])
+    folha("pinheirinho", [pinheirinho(0), pinheirinho(1)])
+    folha("luzes_arvore", [luzes_da_arvore(0), luzes_da_arvore(1)])
+    folha("lampadinhas", lampadinhas())
+    folha("bengala", [bengala()])
+    folha("boneco", [boneco()])
+    folha("rena", [rena(0), rena(1)])
+    folha("arco", [arco(0), arco(1)])
+    folha("toldos", [toldo("#e63f38", "#ffffff"), toldo("#5ec8fc", "#ffffff")])
+    folha("banco", [banco()])
+    folha("nota", [nota()])
+    folha("bilhete", [bilhete()])
+    for nome, im in (("cama", cama()), ("radio", radio()), ("losango", losango())):
+        folha_s(nome, [im], "casa")
+
+
 if __name__ == "__main__":
     gera_protagonista()
     gera_cachorro("hachi", HACHI, 11, rabo(-4))
@@ -568,4 +1083,5 @@ if __name__ == "__main__":
     gera_cachorro("doguinho", DOGUINHO, 12, rabo(-5))
     gera_inverno()
     gera_natal()
+    gera_etapa2()
     print("Arte gerada em assets/")

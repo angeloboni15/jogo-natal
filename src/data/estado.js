@@ -1,6 +1,8 @@
 // Progresso do jogo, salvo sozinho no próprio celular (LocalStorage).
 const CHAVE = 'feliz-natal-rayh';
 
+const CENAS = ['Vila', 'Casa'];      // lugares em que dá para continuar o jogo
+
 const novo = () => ({
   versao: 1,
   cena: null, x: null, y: null, direcao: 'baixo',
@@ -8,6 +10,7 @@ const novo = () => ({
   fragmentos: [],
   trailer: { clima: null, virada: null },
   verso: null,
+  marcos: {},                        // coisas já feitas: bilhete, carteiro...
 });
 
 export let estado = novo();
@@ -15,7 +18,7 @@ export let estado = novo();
 export function carregar() {
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (salvo && salvo.versao === 1) estado = { ...novo(), ...salvo };
+    if (salvo && salvo.versao === 1 && CENAS.includes(salvo.cena)) estado = { ...novo(), ...salvo };
   } catch { /* save ilegível ou armazenamento bloqueado: começa do zero */ }
   return estado;
 }
