@@ -1,4 +1,6 @@
+import { efeito, musica } from '../audio/som.js';
 import { CORES, LARGURA, ZOOM, cameraFixa, texto } from '../config.js';
+import { criarBotaoSom } from '../ui/BotaoSom.js';
 import { Dialogo } from '../ui/Dialogo.js';
 
 /** Base dos minigames: faixa de aviso, barra de progresso, dedo, tropeços e o caminho de volta para o mapa. */
@@ -9,7 +11,9 @@ export class MiniJogo extends Phaser.Scene {
   }
 
   /** Chamar no create(), depois de desenhar o fundo. */
-  preparar() {
+  preparar(trilha, volume = 0.45) {
+    if (trilha) musica(trilha, { volume });
+    criarBotaoSom(this, LARGURA - 22, 22).setDepth(45);
     this.faixa = this.add.graphics().setDepth(40);
     this.aviso = texto(this, LARGURA / 2, 24, '', 18, { fontStyle: '600' }).setOrigin(0.5).setDepth(41);
     this.dialogo = new Dialogo(this);
@@ -31,6 +35,7 @@ export class MiniJogo extends Phaser.Scene {
   /** Errou um gesto: avisa, balança a tela e segue o jogo. Logo depois, a instrução volta. */
   tropecar(frase) {
     this.tropecos += 1;
+    efeito('erro');
     this.avisar(frase, false);
     this.time.delayedCall(1400, () => { if (this.aviso.text === frase) this.avisar(this.instrucao); });
     this.cameras.main.shake(140, 0.004);

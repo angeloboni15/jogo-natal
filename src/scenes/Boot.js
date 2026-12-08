@@ -1,6 +1,6 @@
 import { mostrarCarga } from '../ui/Carga.js';
 
-const MORADORES = ['diretor', 'cinegrafista', 'editora', 'figurinista', 'pizzaiolo', 'trufeira', 'carteiro', 'vovo', 'cantor', 'chocolate', 'doceiro', 'luzes', 'menino', 'vizinho'];
+const MORADORES = ['professor', 'aluno1', 'aluno2', 'aluno3', 'aluno4', 'diretor', 'cinegrafista', 'editora', 'figurinista', 'pizzaiolo', 'trufeira', 'carteiro', 'vovo', 'cantor', 'chocolate', 'doceiro', 'luzes', 'menino', 'vizinho'];
 
 /** Carrega as imagens e cria as animações. */
 export class Boot extends Phaser.Scene {
@@ -25,6 +25,14 @@ export class Boot extends Phaser.Scene {
     }
     for (const n of [...MORADORES, 'capuz', 'carteiro_anda']) this.load.spritesheet(n, `assets/sprites/${n}.png`, { frameWidth: 16, frameHeight: 24 });
     for (const n of ['cama', 'radio', 'losango']) this.load.image(n, `assets/casa/${n}.png`);
+    // Academia e caverna
+    this.load.image('academia-sala', 'assets/academia/sala.png');
+    this.load.image('academia-caverna', 'assets/academia/caverna.png');
+    for (const n of ['mesa_professor', 'carteira', 'globo']) this.load.image(n, `assets/academia/${n}.png`);
+    this.load.image('chama-solta', 'assets/academia/chama.png');
+    this.load.spritesheet('estantes', 'assets/academia/estantes.png', { frameWidth: 60, frameHeight: 70 });
+    this.load.spritesheet('pedestal', 'assets/academia/pedestal.png', { frameWidth: 40, frameHeight: 40 });
+    this.load.spritesheet('vela', 'assets/academia/vela.png', { frameWidth: 12, frameHeight: 24 });
     // Mundo do Cinema
     this.load.image('estudio-fundo', 'assets/estudio/fundo.png');
     for (const n of ['refletor', 'cadeira', 'claquete_pe', 'arvore_papelao', 'casa_papelao', 'biscoitos', 'arara', 'caixas', 'lanche', 'claquete_base', 'claquete_braco']) {
@@ -65,6 +73,7 @@ export class Boot extends Phaser.Scene {
     for (const [key, frameRate] of [['camera', 2], ['ilha', 2], ['gigante', 7], ['geiser', 6], ['forno', 7], ['fonte', 6], ['abelha', 14]]) {
       this.anims.create({ key, frames: this.anims.generateFrameNumbers(key), frameRate, repeat: -1 });
     }
+    this.anims.create({ key: 'vela', frames: this.anims.generateFrameNumbers('vela', { start: 1, end: 2 }), frameRate: 5, repeat: -1 });
     this.scene.start('Titulo');
   }
 }

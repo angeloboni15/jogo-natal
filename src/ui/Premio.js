@@ -1,3 +1,4 @@
+import { efeito } from '../audio/som.js';
 import { CORES, LARGURA, ALTURA, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { estado } from '../data/estado.js';
@@ -31,6 +32,7 @@ export class Premio {
       if (dono === id) {
         p.setY(Y - 170).setAngle(-25);
         c.tweens.add({ targets: p, y: Y, angle: 0, duration: 1000, ease: 'Bounce.out' });
+        c.time.delayedCall(380, () => efeito('chave'));
       }
       return p;
     });

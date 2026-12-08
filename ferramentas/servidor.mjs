@@ -10,7 +10,7 @@ const PORTA = Number(process.env.PORT) || 8123;
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.css': 'text/css; charset=utf-8',
-  '.png': 'image/png', '.woff': 'font/woff', '.mp3': 'audio/mpeg',
+  '.png': 'image/png', '.woff': 'font/woff', '.mp3': 'audio/mpeg', '.aac': 'audio/aac',
 };
 
 async function ler(arquivo, tentativas = 20) {

@@ -1,4 +1,5 @@
 import { ZOOM } from '../config.js';
+import { estado, salvar } from '../data/estado.js';
 import { LINKS, TEXTOS } from '../data/textos.js';
 import { Mapa } from '../mapa/Mapa.js';
 import { varal } from '../mapa/cenario.js';
@@ -17,6 +18,9 @@ const MOVEIS = {
 
 /** Interior da casa dela. */
 export class Casa extends Mapa {
+  trilha = ['vila', 0.26];
+  passo = 'madeira';
+
   constructor() { super('Casa'); }
 
   create() {
@@ -32,6 +36,20 @@ export class Casa extends Mapa {
       acordar: { x: X0 + 48, y: Y0 + 66, direcao: 'baixo' },
       porta: { x: X0 + LARG / 2, y: Y0 + ALT - 10, direcao: 'cima' },
     }, 'porta', { zoom: Math.round(ZOOM * 1.5), centro: { x: X0 + LARG / 2 - 14, y: Y0 + ALT / 2 } });
+  }
+
+  /** Com os três pedaços, a mesa da sala abre o final. Depois, deixa rever a carta. */
+  usarMesa() {
+    const T = TEXTOS.casa;
+    const abrir = async () => {
+      await this.jogar('Final');
+      estado.marcos.final = true;
+      salvar();
+      this.voltar();
+    };
+    if (estado.marcos.final) this.falar(T.mesaDeNovo, (sim) => { if (sim) abrir(); }, true);
+    else if (estado.fragmentos.length >= 3) this.falar(T.mesaPronta, abrir);
+    else this.falar(T.mesa);
   }
 
   desenharSala() {
@@ -109,7 +127,7 @@ export class Casa extends Mapa {
     this.conversa('sofa', 96, 86, { altura: 34 });
 
     this.movel('mesa', 76, 99, { base: 12 });
-    this.conversa('mesa', 96, 120, { altura: 30, alcance: 22 });
+    this.conversa('mesa', 96, 120, { altura: 30, alcance: 22, aoInteragir: () => this.usarMesa() });
 
     const comoda = this.movel('comoda', 4, 78, { base: 13 });
     this.add.image(comoda.x + 13, comoda.y + 8, 'radio').setOrigin(0.5, 1).setDepth(comoda.depth + 0.1);

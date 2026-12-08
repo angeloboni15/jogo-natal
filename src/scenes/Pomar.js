@@ -1,3 +1,4 @@
+import { efeito } from '../audio/som.js';
 import { TEXTOS } from '../data/textos.js';
 import { estado, salvar } from '../data/estado.js';
 import { MAPA_POMAR as P } from '../data/mapaPomar.js';
@@ -9,6 +10,9 @@ const ITENS = Object.keys(TEXTOS.pomar.itens);
 
 /** Mundo do Maracujá: juntar 4 ingredientes, cozinhar o pedido e ganhar um pedaço da chave. */
 export class Pomar extends Mapa {
+  trilha = ['maracuja', 0.5];
+  passo = 'grama';
+
   constructor() { super('Pomar'); }
 
   create() {
@@ -157,6 +161,7 @@ export class Pomar extends Mapa {
   pegar(id) {
     const t = TEXTOS.pomar;
     estado.itens.push(id);
+    efeito('pegar');
     const [item] = this.sprites[id];
     const voa = this.add.image(item.x, item.y, `item-${id}`).setDepth(9700);
     this.tweens.add({ targets: voa, x: this.ela.x, y: this.ela.y - 34, duration: 300, ease: 'Quad.out' });

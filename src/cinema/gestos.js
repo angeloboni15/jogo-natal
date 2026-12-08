@@ -1,4 +1,5 @@
 // Os gestos da filmagem. Cada função recebe a cena (c), espera o gesto terminar e devolve uma Promise.
+import { efeito } from '../audio/som.js';
 import { LARGURA, ALTURA, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 
@@ -35,6 +36,7 @@ export async function baterClaquete(c) {
     const parar = c.aCadaQuadro(() => { if (!preso) braco.angle = Linear(braco.angle, -34, 0.15); });
   });
   seta.destroy();
+  efeito('claquete');
   c.cameras.main.shake(220, 0.012);
   c.cameras.main.flash(160, 255, 255, 255);
   const acao = texto(c, X, Y, T.acao, 54, { fontStyle: '600', color: '#ffd75e', stroke: '#3a3a50', strokeThickness: 10 }).setOrigin(0.5).setDepth(30).setScale(0.3);
@@ -60,6 +62,7 @@ export async function filmar(c, imagem) {
 
   const invadir = () => {
     c.avisar(T.doguinho);
+    efeito('latido');
     const s = c.add.sprite(LARGURA / 2 + Phaser.Math.Between(-90, 90), ALTURA + 110, 'doguinho').setOrigin(0.5, 1).setScale(8).setDepth(20).play('doguinho');
     cao = { s, toques: 0 };
     c.tweens.add({ targets: s, y: ALTURA + 8, duration: 420, ease: 'Back.out' });
@@ -100,6 +103,7 @@ export async function filmar(c, imagem) {
   });
   c.cameras.main.flash(200, 255, 255, 255);
   c.avisar(T.corta);
+  efeito('acerto');
   [estrela, mira, rec, barra].forEach((o) => o.destroy());
   await c.mover(cena, { scale: (LARGURA / cena.width) * 1.02, x: LARGURA / 2, y: ALTURA / 2, duration: 700, ease: 'Quad.out' });
   await c.esperar(500);
@@ -149,6 +153,7 @@ export async function montar(c, imagens) {
         c.tweens.add({ targets: tesoura, y: Y - 58, duration: 80, yoyo: true, onComplete: () => tesoura.setFrame(0) });
         if (erro > FOLGA || cortes.has(n)) { c.tropecar(T.foraDaLinha); parado = 250; return; }
         cortes.add(n);
+        efeito('corte');
         feitos += 1;
         parado = 160;
         barra.mostrar(feitos / META);

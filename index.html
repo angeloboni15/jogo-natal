@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#23264a">
-  <link rel="icon" href="assets/natal/guirlanda.png">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icones/icone-192.png">
+  <link rel="apple-touch-icon" href="assets/icones/icone-192.png">
   <title>Feliz Natal, Rayh</title>
   <style>
     @font-face { font-family: "Pixelify Sans"; font-weight: 400; src: url("assets/ui/pixelify-sans-latin-400-normal.woff") format("woff"); }
@@ -16,11 +19,24 @@
              gap: 28px; background: #23264a; color: #fff6dc; font: 600 28px "Pixelify Sans", sans-serif; text-align: center; }
     #girar.visivel { display: flex; }
     #girar i { width: 46px; height: 82px; border: 5px solid #fff6dc; border-radius: 10px; animation: girar 2.4s ease-in-out infinite; }
+    .caixa-de-texto { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); z-index: 5; width: min(86%, 560px); padding: 12px; box-sizing: border-box;
+                      background: #b5754d; border: 3px solid #3a3a50; border-radius: 12px; }
+    .caixa-de-texto textarea { display: block; width: 100%; box-sizing: border-box; resize: none; padding: 8px 10px; border: 0; border-radius: 6px; outline: none;
+                               background: #fff6dc; color: #3a3a50; font: 400 22px "Pixelify Sans", sans-serif; user-select: text; -webkit-user-select: text; touch-action: auto; }
+    .caixa-de-texto div { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .caixa-de-texto span { flex: 1; color: #fff6dc; font: 400 17px "Pixelify Sans", sans-serif; }
+    .caixa-de-texto button { padding: 9px 16px; border: 2px solid #3a3a50; border-radius: 8px; background: #fff6dc; color: #3a3a50; font: 600 19px "Pixelify Sans", sans-serif; touch-action: manipulation; }
+    .caixa-de-texto button:disabled { opacity: .45; }
     @keyframes girar { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
   </style>
 </head>
 <body>
   <div id="jogo"><div id="girar"><i></i><span></span></div></div>
+  <script>
+    // O navegador avisa cedo que dá para instalar; o botão da tela de título usa isto depois.
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.pedidoDeInstalacao = e; dispatchEvent(new Event('pode-instalar')); });
+    addEventListener('appinstalled', () => { window.pedidoDeInstalacao = null; });
+  </script>
   <script src="lib/phaser.min.js"></script>
   <script type="module" src="src/main.js"></script>
 </body>

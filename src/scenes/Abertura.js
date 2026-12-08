@@ -1,3 +1,4 @@
+import { efeito, musica } from '../audio/som.js';
 import { LARGURA, ALTURA, ZOOM, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { MAPA_VILA } from '../data/mapaVila.js';
@@ -30,6 +31,8 @@ export class Abertura extends Vila {
     this.capuz = this.add.sprite(290, 206, 'capuz').setOrigin(0.5, 1);
     this.sombraDele = this.add.ellipse(290, 205, 12, 5, 0x1c1e3a, 0.4).setDepth(-5);
     this.pegada = 0;
+    musica('vila', { volume: 0.14 });
+    efeito('vento');
     this.encenar();
   }
 
@@ -43,6 +46,7 @@ export class Abertura extends Vila {
     await this.andar(porta.x, porta.y, 'cima');
     await this.esperar(700);
     const [papel, brilho] = this.desenharBilhete();
+    efeito('acerto');
     papel.setScale(0.2);
     brilho.setScale(0.1);
     this.tweens.add({ targets: papel, scale: 1, duration: 450, ease: 'Back.out' });

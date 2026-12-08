@@ -1,7 +1,7 @@
 // Progresso do jogo, salvo sozinho no próprio celular (LocalStorage).
 const CHAVE = 'feliz-natal-rayh';
 
-const CENAS = ['Vila', 'Casa', 'Pomar', 'Estudio'];      // lugares em que dá para continuar o jogo
+const CENAS = ['Vila', 'Casa', 'Pomar', 'Estudio', 'Academia', 'Caverna'];      // lugares em que dá para continuar o jogo
 
 const novo = () => ({
   versao: 1,

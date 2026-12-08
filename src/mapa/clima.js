@@ -5,6 +5,8 @@ export const AMANHECER = [178, 182, 222];
 export const NOITE = [84, 92, 150];
 export const DOURADO = [255, 238, 200];
 export const ESTUDIO = [184, 158, 160];
+export const SALA_DE_AULA = [196, 180, 176];
+export const CAVERNA = [92, 80, 116];
 export const DENTRO_DE_CASA = [196, 178, 178];
 export const COR_DAS_LUZES = [0xff8a70, 0xffdc70, 0x8ad8ff, 0xffa8d4];   // vermelha, amarela, azul, rosa
 const DEGRAUS = 12;       // o brilho cai em degraus, para combinar com o pixel art
@@ -39,7 +41,7 @@ export function criarLuz(cena, largura, altura, luzes, { ambiente = AMANHECER, p
   }
   tela.context.putImageData(img, 0, 0);
   tela.refresh();
-  cena.add.image(0, 0, chave).setOrigin(0).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(profundidade);
+  const sombra = cena.add.image(0, 0, chave).setOrigin(0).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(profundidade);
 
   // Halo que pulsa de leve em cima de cada luz.
   for (const { x, y, raio, cor = 0xffbe5c, halo = raio * 0.5 } of luzes) {
@@ -49,6 +51,7 @@ export function criarLuz(cena, largura, altura, luzes, { ambiente = AMANHECER, p
       yoyo: true, repeat: -1, ease: 'Sine.inOut',
     });
   }
+  return sombra;
 }
 
 /** Bolinha de brilho suave, na cor pedida. */

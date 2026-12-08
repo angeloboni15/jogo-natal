@@ -1,3 +1,4 @@
+import { efeito, musica, saltarPara, silenciar } from '../audio/som.js';
 import { LARGURA, ALTURA, cameraFixa, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { montarFilme, pedirImagens } from '../cinema/planos.js';
@@ -10,10 +11,11 @@ const MEIO = FAIXA.cima + JANELA / 2;
 const { Linear, Clamp } = Phaser.Math;
 
 // Cada gênero tem o seu jeito de filmar: ritmo dos planos, das letras e da passagem entre eles.
+// inicio e climax: segundos da trilha em que o filme começa e em que entra o título.
 const ESTILO = {
-  romance: { letra: 38, leitura: 1400, troca: 420, cor: '#ffb3a8', fundo: 0x3a1c2c, neve: 0xffffff, treme: 0 },
-  suspense: { letra: 46, leitura: 1300, troca: 550, cor: '#ffc873', fundo: 0x0c0e1c, neve: 0xaab4d8, treme: 0, escuro: true },
-  bastidores: { letra: 26, leitura: 1400, troca: 130, cor: '#ffe27a', fundo: 0x5c1a26, neve: 0, treme: 1.6 },
+  romance: { inicio: 0, climax: 34.2, letra: 38, leitura: 1400, troca: 420, cor: '#ffb3a8', fundo: 0x3a1c2c, neve: 0xffffff, treme: 0 },
+  suspense: { inicio: 9, climax: 35, letra: 46, leitura: 1300, troca: 550, cor: '#ffc873', fundo: 0x0c0e1c, neve: 0xaab4d8, treme: 0, escuro: true },
+  bastidores: { inicio: 0, climax: 43, letra: 26, leitura: 1400, troca: 130, cor: '#ffe27a', fundo: 0x5c1a26, neve: 0, treme: 1.6 },
 };
 
 /** Exibição do teaser: contagem de filme antigo, cinco planos que contam a história, título e direção. */
@@ -56,7 +58,9 @@ export class Trailer extends Phaser.Scene {
   }
 
   async exibir() {
+    silenciar(300);
     await this.contagem();
+    musica(`filme-${this.filme.clima}`, { volume: 0.6, de: this.estilo.inicio, loop: false, fade: 300, reiniciar: true });
     await this.cartela(T.apresenta, '', 1500);
     for (const p of this.filme.planos) await this.mostrarPlano(p);
     await this.titulo();
@@ -87,6 +91,8 @@ export class Trailer extends Phaser.Scene {
     const num = texto(this, LARGURA / 2, MEIO, '', 84, { fontStyle: '600', color: '#3a3430' }).setOrigin(0.5).setDepth(13);
     for (const n of [3, 2, 1]) {
       num.setText(String(n));
+      efeito('bip');
+      efeito('projetor');
       const giro = { v: 0 };
       await this.mover(giro, {
         v: 1, duration: 560,
@@ -173,6 +179,8 @@ export class Trailer extends Phaser.Scene {
     const chamada = texto(this, LARGURA / 2, 172, this.filme.chamada, 18, { align: 'center', wordWrap: { width: 430 } }).setOrigin(0.5).setDepth(24).setAlpha(0);
     const estreia = texto(this, LARGURA / 2, 226, T.estreia, 14, { color: cor }).setOrigin(0.5).setDepth(24).setAlpha(0);
     await this.mover(tela, { alpha: 1, duration: 300 });
+    saltarPara(this.estilo.climax);
+    efeito('impacto');
     this.cameras.main.flash(180, 255, 240, 210);
     await this.mover(nome, { alpha: 1, scale: 1, duration: 420, ease: 'Back.out' });
     this.cameras.main.shake(160, 0.005);

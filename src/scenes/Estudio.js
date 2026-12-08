@@ -13,6 +13,9 @@ const CADEIRA = { x: 262, y: 240 };
 
 /** Mundo do Cinema: dirigir o teaser do filme de Natal e ganhar um pedaço da chave. */
 export class Estudio extends Mapa {
+  trilha = ['estudio', 0.5];
+  passo = 'madeira';
+
   constructor() { super('Estudio'); }
 
   /** As ilustrações do trailer são grandes, então só carregam quando ela chega aqui. */
@@ -123,7 +126,7 @@ export class Estudio extends Mapa {
   }
 
   async dirigir() {
-    const { clima, virada } = await this.jogar('Filmagem');
+    const { clima, virada } = await this.jogar('Filmagem', { curta: this.terminou });
     estado.trailer = { clima, virada };
     salvar();
     await this.jogar('Trailer', estado.trailer);

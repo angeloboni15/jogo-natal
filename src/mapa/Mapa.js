@@ -1,3 +1,4 @@
+import { efeito, musica } from '../audio/som.js';
 import { ZOOM, CORES, texto } from '../config.js';
 import { estado, salvar } from '../data/estado.js';
 import { PECAS } from './cenario.js';
@@ -10,6 +11,9 @@ const ALCANCE = 26;        // distância para interagir
  * Cada mapa desenha o cenário em create() e depois chama comecar().
  */
 export class Mapa extends Phaser.Scene {
+  trilha = ['vila', 0.5];                       // música e volume do lugar
+  passo = 'neve';                               // som dos passos
+
   init(dados) {
     this.entrada = dados?.entrada || null;      // por onde ela chegou (se veio de outro mapa)
     this.tiles = 'vila';                        // tileset do mundo
@@ -19,10 +23,13 @@ export class Mapa extends Phaser.Scene {
     this.saindo = false;
     this.emCena = false;                        // true durante uma ceninha: ela não anda nem interage
     this.andandoSozinha = false;                // anda sem o joystick, dentro de uma ceninha
+    this.alturaFixa = null;                     // profundidade forçada dela (em cima de um móvel, por exemplo)
     this.copas = [];                            // árvores grandes que ficam transparentes com ela atrás
     this.neve = null;
     this.ui = null;
   }
+
+  tocarTrilha() { const [nome, volume] = this.trilha; musica(nome, { volume }); }
 
   /** Prepara o espaço do mapa, em pixels. */
   preparar(larg, alt) {
@@ -107,6 +114,8 @@ export class Mapa extends Phaser.Scene {
       window.removeEventListener('pagehide', aoEsconder);
     });
     this.guardar();
+    this.tocarTrilha();
+    this.proximoPasso = 0;
   }
 
   maisPerto() {
@@ -127,7 +136,7 @@ export class Mapa extends Phaser.Scene {
     const dx = alvo.x - this.ela.x, dy = alvo.y - this.ela.y;
     this.direcao = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'direita' : 'esquerda') : (dy > 0 ? 'baixo' : 'cima');
     if (i.aoInteragir) { i.aoInteragir(); return; }
-    this.falar(typeof i.conversa === 'function' ? i.conversa() : i.conversa, i.depois, i.perguntar);
+    this.falar(typeof i.conversa === 'function' ? i.conversa() : i.conversa, i.depois, typeof i.perguntar === 'function' ? i.perguntar() : i.perguntar);
   }
 
   falar(conversa, depois, perguntar = false) {
@@ -156,12 +165,15 @@ export class Mapa extends Phaser.Scene {
   voltar() {
     this.ui.scene.wake();
     this.scene.resume();
+    this.tocarTrilha();
     return this.esperar(300);
   }
 
   guardar() {
     if (this.saindo) return;
-    Object.assign(estado, { cena: this.scene.key, x: Math.round(this.ela.x), y: Math.round(this.ela.y), direcao: this.direcao });
+    estado.cena = this.scene.key;
+    // No meio de uma ceninha ela pode estar num lugar impossível: aí vale a última posição.
+    if (!this.emCena) Object.assign(estado, { x: Math.round(this.ela.x), y: Math.round(this.ela.y), direcao: this.direcao });
     salvar();
   }
 
@@ -170,6 +182,7 @@ export class Mapa extends Phaser.Scene {
     if (this.saindo) return;
     this.guardar();
     this.saindo = true;
+    efeito('porta');
     this.ela.setVelocity(0, 0);
     this.cameras.main.fadeOut(300, 35, 38, 74);
     this.cameras.main.once('camerafadeoutcomplete', () => {
@@ -198,7 +211,8 @@ export class Mapa extends Phaser.Scene {
       else this.direcao = v.y > 0 ? 'baixo' : 'cima';
     }
     this.ela.play(`ela-${andando || this.andandoSozinha ? 'anda' : 'parada'}-${this.direcao}`, true);
-    this.ela.setDepth(this.ela.y);
+    if ((andando || this.andandoSozinha) && tempo > this.proximoPasso) { efeito(this.passo); this.proximoPasso = tempo + 290; }
+    this.ela.setDepth(this.alturaFixa ?? this.ela.y);
     this.sombra.setPosition(this.ela.x, this.ela.y - 1);
     for (const c of this.copas) {
       const atras = this.ela.y < c.y && this.ela.y > c.y - c.height + 6 && Math.abs(this.ela.x - c.x) < c.width / 2;

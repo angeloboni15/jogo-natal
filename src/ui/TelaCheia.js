@@ -1,6 +1,6 @@
 // Tela cheia + paisagem travada, e o aviso "Gira o celular".
 export const ehCelular = () => navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches;
-export const emTelaCheia = () => Boolean(document.fullscreenElement);
+export const emTelaCheia = () => Boolean(document.fullscreenElement) || window.matchMedia('(display-mode: fullscreen)').matches;
 
 /** Precisa ser chamada dentro de um toque (regra dos navegadores). */
 export async function entrarTelaCheia() {

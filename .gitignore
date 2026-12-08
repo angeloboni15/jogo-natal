@@ -18,3 +18,10 @@ assets/tiles/serene-village/Animated stuff/*
 # ilustrações originais do trailer (o jogo usa as versões leves de assets/trailer/jogo)
 assets/trailer/*.jpg
 assets/trailer/*.png
+
+# músicas originais do Suno (o jogo usa as versões leves de assets/audio/jogo)
+assets/audio/*.mp3
+
+# imagens originais da tela final (o jogo usa as versões leves de assets/final/jogo)
+assets/final/*.jpg
+assets/final/*.png

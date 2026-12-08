@@ -1,3 +1,4 @@
+import { efeito } from '../audio/som.js';
 import { CORES, LARGURA, ALTURA, texto } from '../config.js';
 import { Escolha } from './Escolha.js';
 
@@ -65,6 +66,7 @@ export class Dialogo {
       delay: MS_POR_LETRA, loop: true,
       callback: () => {
         this.letras += 1;
+        if (this.letras % 3 === 1) efeito('fala');
         this.fala.setText(this.paginas[n].slice(0, this.letras));
         if (this.letras >= this.paginas[n].length) this.completar();
       },

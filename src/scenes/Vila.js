@@ -1,3 +1,4 @@
+import { efeito } from '../audio/som.js';
 import { texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { estado } from '../data/estado.js';
@@ -254,6 +255,7 @@ export class Vila extends Mapa {
       this.add.graphics().fillStyle(0x3a3a50).fillRoundedRect(-9, -11, 18, 21, 5).fillStyle(0xfff6dc).fillRoundedRect(-8, -10, 16, 19, 4),
       texto(this, 0, 0, '!', 18, { color: '#ba2d2f', fontStyle: '600' }).setOrigin(0.5),
     ]).setDepth(9700).setScale(0);
+    efeito('susto');
     this.tweens.add({ targets: susto, scale: 1, duration: 220, ease: 'Back.out' });
 
     // Ele entra correndo já perto da borda da tela, para ela não ficar esperando.
@@ -295,17 +297,16 @@ export class Vila extends Mapa {
     if (vez === this.chamada) c.play('carteiro');          // só se ele não foi chamado de novo no caminho
   }
 
-  /** Os três caminhos. Os que ainda não têm mundo só avisam. */
+  /** Os três caminhos. */
   saidas() {
     const t = TEXTOS.vila;
     const vigiada = (rota, volta, seguir) => () => (this.missaoPega ? seguir() : this.carteiroImpede(rota, volta));
     const OESTE = [[{ x: 200, y: 222 }], { x: 40, y: 0 }];
     const NORTE = [[{ x: 276, y: 222 }, { x: 278, y: 156 }, { x: 312, y: 146 }], { x: 0, y: 36 }];
     const LESTE = [[{ x: 262, y: 250 }, { x: 440, y: 248 }, { x: 470, y: 222 }], { x: -40, y: 0 }];
-    const fecha = (conversa, dx, dy) => () => this.falar(conversa, () => this.ela.setPosition(this.ela.x + dx, this.ela.y + dy));
     this.porta(0, 170, 14, 90, 'esquerda', vigiada(...OESTE, () => this.irPara('Pomar', 'leste')));
     this.porta(260, 0, 110, 26, 'cima', vigiada(...NORTE, () => this.irPara('Estudio', 'sul')));
-    this.porta(626, 170, 14, 90, 'direita', vigiada(...LESTE, fecha(t.fechadoAcademia, -8, 0)));
+    this.porta(626, 170, 14, 90, 'direita', vigiada(...LESTE, () => this.irPara('Academia', 'oeste')));
     for (const [peca, x, y, conversa] of [['placaEsquerda', 44, 176, t.placaPomar], ['placa', 348, 46, t.placaEstudio], ['placaDireita', 580, 176, t.placaAcademia]]) {
       this.colocar(peca, x, y);
       this.interativo({ x: x + 8, y: y + 14, altura: 22, conversa });

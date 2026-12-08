@@ -6,6 +6,7 @@ import { BotaoAcao } from '../ui/BotaoAcao.js';
 import { Dialogo } from '../ui/Dialogo.js';
 import { Premio } from '../ui/Premio.js';
 import { criarBotao } from '../ui/Botao.js';
+import { criarBotaoSom } from '../ui/BotaoSom.js';
 import { ehCelular, emTelaCheia, entrarTelaCheia } from '../ui/TelaCheia.js';
 
 /** Tudo que fica por cima do mapa: joystick, botão de ação, diálogo e menu. */
@@ -19,7 +20,8 @@ export class Interface extends Phaser.Scene {
     this.joystick = new Joystick(this);
     this.acao = new BotaoAcao(this, () => this.events.emit('acao'));
     this.menu = criarBotao(this, LARGURA - 36, 20, TEXTOS.avisos.menu, () => this.mapa.sair(), { largura: 52, altura: 22, tamanho: 13 });
-    this.cheia = criarBotao(this, LARGURA - 112, 20, TEXTOS.avisos.telaCheia, entrarTelaCheia, { largura: 80, altura: 22, tamanho: 13 });
+    this.som = criarBotaoSom(this, LARGURA - 84, 20);
+    this.cheia = criarBotao(this, LARGURA - 148, 20, TEXTOS.avisos.telaCheia, entrarTelaCheia, { largura: 80, altura: 22, tamanho: 13 });
     this.placa = this.add.graphics();
     this.objetivo = texto(this, 18, 20, '', 13, { fontStyle: '600' }).setOrigin(0, 0.5);
     this.mostrado = null;
@@ -67,6 +69,7 @@ export class Interface extends Phaser.Scene {
     this.joystick.mostrar(sim);
     this.acao.mostrar(sim);
     this.menu.setVisible(sim);
+    this.som.setVisible(sim);
     this.objetivo.setVisible(sim);
     this.placa.setVisible(sim);
   }

@@ -304,6 +304,8 @@ Estrutura de cada teaser: 2 planos de abertura, 1 de virada, 2 de desfecho, tít
 >
 > Talvez seja preciso olhar a sala de outro ângulo.
 
+**Como ficou (07/12):** de cima da mesa, ela passa uma luz dourada pelos livros e acha as letras de CARPE DIEM, e a estante desliza. Na caverna, puxa e rasga 3 páginas do manual, leva a chama até 7 velas (cada uma revela um pedaço do poema) e escreve o verso, que fica gravado na parede. **Surpresa:** quando ela volta, os alunos sobem nas carteiras, um a um: "Ó capitã! Minha capitã!". A arte sai de `arte-base/arte_academia.py`.
+
 **Mecânica principal (perspectiva + o verso dela):**
 
 1. **Olhar de outro ângulo (sala):** andando pelo chão, as estantes parecem comuns. Ao interagir com a mesa do professor e escolher [Subir na mesa], a câmera dá um leve zoom out com luz dourada e revela um livro brilhante com a inscrição "Carpe Diem". Interagir com o livro abre a passagem para a caverna.
@@ -338,7 +340,7 @@ Estrutura de cada teaser: 2 planos de abertura, 1 de virada, 2 de desfecho, tít
 
 ## 8. Áudio
 
-- **5 faixas do Suno:** Vila, Maracujá, Cinema, Academia/caverna e Tela final. De 1 a 2 minutos cada, com loop.
+- **9 faixas do Suno (lista ampliada a pedido do Angelo):** `vila`, `maracuja`, `cozinha`, `estudio`, `filme-romance`, `filme-suspense`, `filme-bastidores`, `academia` e `final`. A filmagem usa `estudio`, e a casa usa `vila` mais baixinha. Essenciais, se faltar tempo: vila, maracuja, estudio, academia e final. Cada faixa só carrega quando ela chega naquele lugar.
 - **Formato:** MP3 a 128 kbps; total abaixo de ~15 MB para carregar rápido no 4G.
 - **Efeitos curtos** (passos na neve, coleta, papel rasgando, claquete, brilho dos fragmentos): pacotes gratuitos de efeitos sonoros.
 - **Mudo** no canto da tela; o jogo lembra a escolha.
@@ -353,6 +355,8 @@ Ao pegar o 3º fragmento, o objetivo muda para **"Volte pra casa"**. Em casa, ao
 3. **Botão [Ver a chave da cifra]:** a tabela Pigpen → letra, para quem quiser conferir a carta física.
 4. **Mensagem final:** "A carta de verdade tá na caixa. Essa aqui é só a tradução."
 5. **Créditos:** "Feito por Angelo, pra você.", seguido dos créditos de assets.
+
+**Como ficou (07/12):** em casa, ela arrasta os três pedaços até formar a chave, a chave abre o envelope e a carta desce devagar no papel (dá para arrastar com o dedo). Depois vêm o verso, a imagem dos dois com a mensagem final e os créditos. A mesa da sala deixa reler. Faltam a **carta** (`final.carta`, em `src/data/textos.js`) e a ilustração **`final-nos`** (colocar em `assets/final`, rodar `python arte-base/arte_academia.py` e trocar `TEM_FOTO` para `true` em `src/scenes/Final.js`); até lá aparece um desenho com os personagens do jogo.
 
 > **Sobre a carta:** ela não precisa estar pronta para começar o jogo. O texto só entra na Etapa 6; até lá o jogo usa um texto provisório. Prazo sugerido: texto digital até 18/12 → cola no `textos.js` → copia à mão em Pigpen (reservar 1 ou 2 noites). Dicas: 1 página; fala dela e de vocês; não explica as referências do jogo, porque ela vai pegar todas.
 
@@ -379,6 +383,8 @@ Não comece as etapas seguintes. No fim, me diga como testar no celular.
 
 **Ordem de corte se atrasar:** easter eggs da casa → animação dos slides do trailer → música (fica só o botão da playlist). Os 3 mundos e a tela final não saem.
 
+**Antes de cada envio para o GitHub:** rodar `node ferramentas/gerar_offline.mjs`. Ele atualiza o `sw.js`, que guarda o jogo no celular e avisa que há versão nova. Sem isso, quem já abriu o jogo continua vendo a versão antiga.
+
 **Checklist de teste no Android:**
 
 - [ ] O QR abre o jogo pela câmera do celular dela (ou de um Android igual).
@@ -403,5 +409,7 @@ O Claude avisa o Angelo no começo de cada etapa do que ela precisa, e de novo q
 - [x] **Cor do HB20:** o de verdade é branco, mas o desenho prata fica como está (decisão do Angelo).
 - [x] **7 ilustrações do trailer** no Leonardo AI (em `assets/trailer`).
 - [ ] **Texto da carta** (Etapa 6, até 18/12).
-- [ ] **5 faixas do Suno** e **ilustração de fundo da tela final** (Etapa 6, até 18/12).
+- [x] **9 faixas do Suno**, em `assets/audio` (o jogo usa as versões leves de `assets/audio/jogo`).
+- [x] **Ilustração `final-casa`.**
+- [ ] **Ilustração `final-nos`** (a foto dos dois em pixel art): o Angelo vai tirar a foto na semana de 07/12 e gerar.
 - [ ] **Celular Android** para o teste final (Etapa 7, 21/12).

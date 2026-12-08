@@ -1,3 +1,4 @@
+import { efeito } from '../audio/som.js';
 import { CORES, texto } from '../config.js';
 
 /** Botão de madeira com texto, centralizado em x,y. */
@@ -17,6 +18,6 @@ export function criarBotao(cena, x, y, rotulo, aoTocar, { largura = 150, altura 
   const solta = () => { apertado = false; desenha(false); t.y = 0; };
   botao.on('pointerdown', () => { apertado = true; desenha(true); t.y = 2; });
   botao.on('pointerout', solta);
-  botao.on('pointerup', () => { const valeu = apertado; solta(); if (valeu) aoTocar(); });
+  botao.on('pointerup', () => { const valeu = apertado; solta(); if (valeu) { efeito('botao'); aoTocar(); } });
   return botao;
 }

@@ -1,3 +1,4 @@
+import { efeito } from '../audio/som.js';
 import { CORES, LARGURA, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { criarHalo } from '../mapa/clima.js';
@@ -22,7 +23,7 @@ export class Cozinha extends MiniJogo {
   create() {
     this.desenharFundo();
     this.prepararPizza();
-    this.preparar();
+    this.preparar('cozinha');
     this.cozinhar();
   }
 
@@ -99,6 +100,7 @@ export class Cozinha extends MiniJogo {
 
   /** Uma colherada de polpa, com sementes. */
   porMaracuja(cx, cy) {
+    efeito('pegar');
     const ctx = this.pizzaViva.context, x0 = Math.round(cx), y0 = Math.round(cy);
     for (let y = -4; y <= 4; y++) {
       for (let x = -4; x <= 4; x++) {
@@ -117,6 +119,7 @@ export class Cozinha extends MiniJogo {
   focarPizza() { return this.mover(this.pizza, { x: 220, y: 156, scale: 2.4, duration: 350, ease: 'Quad.out' }); }
 
   async comemorar() {
+    efeito('acerto');
     const h = criarHalo(this, this.pizza.x, this.pizza.y, 130, 0xffe27a).setDepth(9).setAlpha(0);
     this.tweens.add({ targets: h, alpha: 1, duration: 260, yoyo: true, onComplete: () => h.destroy() });
     await this.mover(this.pizza, { scale: this.pizza.scale * 1.07, duration: 140, yoyo: true });
@@ -156,6 +159,7 @@ export class Cozinha extends MiniJogo {
     const voa = this.add.image(x, y - 8, `item-${certa}`).setScale(2).setDepth(30);
     await this.mover(voa, { x: this.pizza.x, y: this.pizza.y, scale: 4, duration: 350, ease: 'Quad.out' });
     voa.destroy();
+    efeito('pegar');
     this.feitos.push(certa);
   }
 

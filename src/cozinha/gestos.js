@@ -1,4 +1,5 @@
 // Os gestos da cozinha. Cada função recebe a cena (c), espera ela terminar o gesto e devolve uma Promise.
+import { efeito } from '../audio/som.js';
 import { CORES, LARGURA, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { criarHalo } from '../mapa/clima.js';
@@ -120,6 +121,7 @@ export async function cortar(c) {
       return;
     }
     cortados += 1;
+    efeito('fatia');
     barra.mostrar(cortados / META);
     for (const lado of [-1, 1]) {
       const m = c.add.image(v.s.x, v.s.y, 'item-maracuja_meio').setScale(1.6).setDepth(21);
@@ -274,6 +276,7 @@ export async function assar(c) {
   c.mover(forno, { y: 420, duration: 500, ease: 'Quad.in' }).then(() => forno.destroy());
   await c.mover(c.pizza, { scale: 2, y: 140, duration: 500, ease: 'Back.out' });
   c.avisar(T.pronta);
+  efeito('acerto');
   c.vapor = c.time.addEvent({ delay: 260, loop: true, callback: () => c.soltarVapor() });
   await c.esperar(1300);
 }
@@ -393,6 +396,7 @@ export async function mexer(c) {
   });
   [barra, guia, colher].forEach((o) => o.destroy());
   c.copo.setTexture('copo', 2);
+  efeito('acerto');
   c.pular(c.copo);
   await c.esperar(500);
 }

@@ -1,3 +1,4 @@
+import { efeito } from '../audio/som.js';
 import { CORES, LARGURA, ALTURA, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { baterClaquete, filmar, montar } from '../cinema/gestos.js';
@@ -11,20 +12,28 @@ const { clima: CLIMAS, roteiros: ROTEIROS } = TEXTOS.trailer;
 export class Filmagem extends MiniJogo {
   constructor() { super('Filmagem'); }
 
+  /** curta: ela já dirigiu um teaser, então só escolhe e assiste. */
+  init(dados) {
+    super.init(dados);
+    this.curta = Boolean(dados.curta);
+  }
+
   create() {
     this.desenharFundo();
-    this.preparar();
+    this.preparar('estudio');
     this.dirigir();
   }
 
   async dirigir() {
     const clima = await this.escolher(T.escolhaClima, Object.entries(CLIMAS).map(([id, nome]) => ({ id, nome, imagem: `tr-clima-${id}` })));
-    await baterClaquete(this);
-    await filmar(this, `tr-clima-${clima}`);
+    if (!this.curta) {
+      await baterClaquete(this);
+      await filmar(this, `tr-clima-${clima}`);
+    }
     // As reviravoltas mudam conforme o clima: cada par conta uma história própria.
     const virada = await this.escolher(T.escolhaVirada, Object.entries(ROTEIROS[clima]).map(([id, r]) => ({ id, nome: r.pitch, imagem: imagemDaVirada(clima, id) })));
     await carregarImagens(this, [imagemDoFim(clima, virada)]);
-    await montar(this, [`tr-clima-${clima}`, imagemDaVirada(clima, virada), imagemDoFim(clima, virada)]);
+    if (!this.curta) await montar(this, [`tr-clima-${clima}`, imagemDaVirada(clima, virada), imagemDoFim(clima, virada)]);
     await this.revelarTitulo(ROTEIROS[clima][virada].titulo);
     this.avisar(T.pronto);
     await this.esperar(1200);
@@ -45,6 +54,7 @@ export class Filmagem extends MiniJogo {
     this.avisar(T.cartaz);
     await this.esperar(900);
     const nome = texto(this, LARGURA / 2, 146, titulo, 44, { fontStyle: '600', color: '#ffd75e', stroke: '#3a3a50', strokeThickness: 9 }).setOrigin(0.5).setDepth(30).setScale(0.2);
+    efeito('impacto');
     this.cameras.main.flash(160, 255, 255, 255);
     await this.mover(nome, { scale: 1, duration: 380, ease: 'Back.out' });
     await this.esperar(1500);

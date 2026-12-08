@@ -14,6 +14,8 @@ export const TEXTOS = {
     confirmar: 'Apagar o progresso e começar de novo?',
     sim: 'Sim',
     nao: 'Não',
+    instalar: 'Instalar jogo',
+    comoInstalar: 'Pra instalar: menu do Chrome (três pontinhos) e "Adicionar à tela inicial"',
   },
 
   avisos: {
@@ -33,6 +35,12 @@ export const TEXTOS = {
     entregar: 'Leve tudo pro Pizzaiolo',
     diretor: 'Fale com o Diretor',
     cadeira: 'Sente na cadeira de direção',
+    professor: 'Fale com o Professor',
+    angulo: 'Olhe a sala de outro ângulo',
+    passagem: 'Entre na passagem secreta',
+    livro: 'Veja o livro no centro',
+    mesa: 'Vá até a mesa da sala',
+    fim: 'Feliz Natal!',
   },
 
   abertura: {
@@ -118,8 +126,6 @@ export const TEXTOS = {
     placaPomar: { nome: 'Placa', falas: ['Pomar, a oeste.'] },
     placaEstudio: { nome: 'Placa', falas: ['Estúdio, ao norte.'] },
     placaAcademia: { nome: 'Placa', falas: ['Academia, a leste.'] },
-    // Provisório: cada aviso sai quando o mundo ficar pronto.
-    fechadoAcademia: { nome: '', falas: ['A neve fechou o caminho da academia. (Este mundo chega na Etapa 5.)'] },
   },
 
   // Mundo do Maracujá
@@ -362,6 +368,89 @@ export const TEXTOS = {
     },
   },
 
+  // Academia / Sociedade dos Poetas Mortos
+  academia: {
+    professor: {
+      nome: 'Professor',
+      falas: [
+        'Bem-vinda. Um ex-aluno escondeu um pedaço de chave nesta sala. Ele escondia tudo muito bem.',
+        'Talvez seja preciso olhar a sala de outro ângulo.',
+      ],
+    },
+    achou: { nome: 'Professor', falas: ['Você viu o que ninguém vê do chão. A passagem é sua.'] },
+    depois: { nome: 'Professor', falas: ['A turma não fala de outra coisa. Só do seu verso.'] },
+    mesa: { nome: 'Mesa do Professor', falas: ['Subir na mesa?'] },
+    mesaDepois: { nome: 'Mesa do Professor', falas: ['Ficou a marca da sua bota. O Professor disse pra não limpar.'] },
+    deCima: { nome: '', falas: ['Daqui de cima, a sala é outra.', 'Tem alguma coisa escrita nos livros...'] },
+    estante: { nome: 'Estante', falas: ['Livros, do chão ao teto. Daqui, parecem todos iguais.'] },
+    quadro: { nome: 'Quadro', falas: ['Está escrito: "A poesia não é enfeite. É motivo."'] },
+    aluno1: { nome: 'Aluno', falas: ['Eu ia ler um poema pra turma. Fiquei com vergonha e li o cardápio. Aplaudiram.'] },
+    aluno2: { nome: 'Aluno', falas: ['O Professor mandou cada um achar a própria voz. A minha está meio rouca, é o frio.'] },
+    aluno3: { nome: 'Aluna', falas: ['Reparou que o Professor nunca fica atrás da mesa?', 'Ele diz que o melhor lugar é em cima dela.'] },
+    aluno4: { nome: 'Aluna', falas: ['Escrevi um poema de Natal. Rimei "panetone" com "telefone". Estou muito orgulhosa.'] },
+    // quando ela volta da caverna
+    capita: { nome: 'Aluno', falas: ['Ó capitã! Minha capitã!'] },
+    despedida: { nome: 'Professor', falas: ['Obrigado, capitã.', 'Agora vai. Tem alguém esperando você voltar pra casa.'] },
+    ateLogo: { nome: 'Professor', falas: ['Obrigado, capitã.', 'Agora vai. Ainda tem coisa esperando por você lá fora.'] },
+  },
+  perspectiva: {
+    aviso: 'Passe a luz pelos livros e ache as letras',
+    palavra: 'CARPE DIEM',
+    traducao: 'Aproveite o dia.',
+  },
+  caverna: {
+    livro: { nome: 'Livro', falas: ['"Como Medir a Perfeição de um Natal", do Dr. J. Evans Pritchard.', 'Alguém deixou um recado na capa: "Rasga."'] },
+    depois: { nome: 'Pedestal', falas: ['Só sobrou a capa. As velas continuam acesas.'] },
+  },
+  ritual: {
+    avisos: ['Segure a página e puxe com vontade!', 'Mais uma!', 'Essa aqui merece!'],
+    livre: 'Agora sim!',
+    paginas: [
+      { titulo: 'Como Medir a Perfeição de um Natal', sub: 'Dr. J. Evans Pritchard', eixoX: 'Decoração', eixoY: 'Ceia', area: 'Perfeição' },
+      { titulo: 'Tabela 1: limites recomendados', linhas: ['Abraços por visita: 2 (dois).', 'Duração de cada abraço: 1,5 s.', 'Risadas altas: evitar.', 'Filme repetido todo ano: proibido.'] },
+      { titulo: 'Tabela 2: pontos perdidos', linhas: ['Repetir a sobremesa: menos 10.', 'Cachorro embaixo da mesa: menos 20.', 'Presente feito à mão: não pontua.', 'Chorar de emoção: eliminação.'] },
+    ],
+    acender: 'Leve a chama até cada vela',
+    poema: ['Que você está aqui,', 'que a vida existe,', 'e a identidade.', 'Que o poderoso drama', 'continua,', 'e você pode contribuir', 'com um verso.'],
+    autor: '— Walt Whitman, "Ó Eu! Ó Vida!"',
+    pergunta: 'Qual vai ser o seu verso?',
+    dica: 'Escreva aqui o seu verso',
+    guardar: 'Guardar verso',
+    pular: 'Pular',
+  },
+
+  // O final, na mesa da sala
+  final: {
+    montar: 'Junte os três pedaços da chave',
+    // PROVISÓRIO: trocar pelo texto da carta do Angelo. Cada item é um parágrafo.
+    // Tem que ser idêntico ao da carta escrita à mão.
+    carta: [
+      '[CARTA PROVISÓRIA]',
+      'Aqui vai entrar o texto da carta do Angelo, igualzinho ao da carta escrita à mão.',
+      'Este segundo parágrafo só existe para testar o tamanho do papel e a rolagem. A carta desce sozinha, bem devagar, e também dá para arrastar com o dedo, para cima e para baixo.',
+      'Uma página escrita à mão cabe aqui com folga. Se a carta for mais comprida, não tem problema: o papel continua descendo.',
+      'Quando o texto de verdade chegar, é só trocar estas linhas no arquivo de textos.',
+      '[FIM DA CARTA PROVISÓRIA]',
+    ],
+    verCifra: 'Ver a chave da cifra',
+    seguir: 'Continuar',
+    cifra: 'A chave da carta escrita à mão',
+    fechar: 'Voltar pra carta',
+    seuVerso: 'O seu verso:',
+    semVerso: 'Carpe Diem.',
+    mensagem: 'A carta de verdade tá na caixa. Essa aqui é só a tradução.',
+    feitoPor: 'Feito por Angelo, pra você.',
+    creditos: [
+      'Estrelando: Rayh, Hachi, Slinky e Doguinho',
+      'Cenários: Serene Village (CC BY 4.0, adaptado) e Modern Interiors, de LimeZu',
+      'Ilustrações: Leonardo AI  ·  Músicas: Suno',
+      'Poema: Walt Whitman, em tradução livre',
+      'Feito com Phaser  ·  Letras: Pixelify Sans',
+      'Programação e pixel art: Claude, dirigido pelo Angelo',
+    ],
+    voltar: 'Voltar pra casa',
+  },
+
   chave: {
     ganhou: ['1º pedaço da chave!', '2º pedaço da chave!', '3º pedaço da chave!'],
     continuar: 'Toque para continuar',
@@ -377,6 +466,8 @@ export const TEXTOS = {
     },
     radio: { nome: 'Rádio', falas: ['Está sintonizado na playlist "Doce Caos". Quer ouvir no Spotify?'] },
     mesa: { nome: 'Mesa da sala', falas: ['A mesa da sala. Está vazia, por enquanto.'] },
+    mesaPronta: { nome: 'Mesa da sala', falas: ['Os três pedaços da chave começaram a brilhar.'] },
+    mesaDeNovo: { nome: 'Mesa da sala', falas: ['A carta está aqui. Quer ler de novo?'] },
     cama: { nome: 'Cama', falas: ['Ainda está quentinha. Mas hoje não é dia de ficar deitada.'] },
     estante: { nome: 'Estante', falas: ['Livros, muitos livros.'] },
     lareira: { nome: 'Lareira', falas: ['O fogo estala baixinho.'] },

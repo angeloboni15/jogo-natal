@@ -1,7 +1,10 @@
+import { musica } from '../audio/som.js';
 import { LARGURA, ALTURA, CORES, cameraFixa, texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { estado, temSave, recomecar } from '../data/estado.js';
 import { criarBotao } from '../ui/Botao.js';
+import { criarBotaoSom } from '../ui/BotaoSom.js';
+import { oferecerInstalacao } from '../ui/Instalar.js';
 import { ehCelular, entrarTelaCheia } from '../ui/TelaCheia.js';
 import { PECAS, registrarPecas, desenharChao, enfeitarCasa } from '../mapa/cenario.js';
 import { COR_DAS_LUZES, criarLuz, Neve } from '../mapa/clima.js';
@@ -21,8 +24,11 @@ export class Titulo extends Phaser.Scene {
     texto(this, LARGURA / 2, 34, TEXTOS.jogo.tituloLinha1, 30, estilo).setOrigin(0.5).setDepth(9700);
     texto(this, LARGURA / 2, 68, TEXTOS.jogo.tituloLinha2, 46, { ...estilo, color: '#ffd75e', strokeThickness: 8 }).setOrigin(0.5).setDepth(9701);
 
+    musica('vila', { volume: 0.5 });
     if (temSave()) this.menuComSave();
     else this.menuNovo();
+    criarBotaoSom(this, LARGURA - 24, 22).setDepth(9900);
+    oferecerInstalacao(this);
     this.cameras.main.fadeIn(400, 35, 38, 74);
   }
 
