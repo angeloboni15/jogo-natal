@@ -29,7 +29,7 @@ O projeto é um micro-RPG 2.5D narrativo com puzzles leves, feito como presente 
 - **Fofo e leve:** humor gentil, só com piadas internas que ela conhece. Regra de ouro: se uma frase serviria para qualquer casal, ela sai do jogo.
 - **Atmosfera natalina:** neve, luzinhas quentes, aconchego em toda a jornada.
 - **Exploração leve, com a história em ordem (mudou em 07/12, a pedido do Angelo):** mapas pequenos e caprichados; maracujá → cinema → academia → casa, para o final ter peso. Os mundos terminados continuam abertos para passear.
-- **Ponte físico + digital:** o jogo entrega a carta traduzida; a carta escrita à mão fica como lembrança.
+- **Ponte físico + digital:** o jogo entrega a carta traduzida; o cartão impresso, com a carta em cifra, fica como lembrança.
 
 ## 2. Especificações Técnicas e Arquitetura
 
@@ -107,13 +107,15 @@ soft dark outline, warm winter palette, Stardew Valley inspired
 | Caixa física com doces | Embalagem afetiva e recompensa sensorial do presente. |
 | Livro-guia artesanal | 4 a 6 páginas: capa; "Como começar" (escanear o QR → tocar em "Instalar jogo" → abrir pelo ícone → girar o celular); controles; mapa da vila desenhado (opcional); última página com a tabela da cifra. |
 | Jogo digital (web) | Conduz a coleta dos 3 fragmentos da chave e, no fim, mostra a carta traduzida. |
-| Carta manuscrita cifrada | Lembrança física. Escrita à mão em Pigpen. Ela não precisa decifrar: o jogo mostra a tradução, e a chave aparece no jogo e no livro-guia para quem quiser conferir. |
+| Cartão de Natal com a carta cifrada | Lembrança física. Impresso, com a carta em Pigpen. Ela não precisa decifrar: o jogo mostra a tradução, e a chave aparece no jogo e no livro-guia para quem quiser conferir. |
+
+**Mudou em 07/12:** a carta não será escrita à mão. É um **cartão de Natal impresso**, com o QR code na frente e a carta em Pigpen no verso. O PDF fica em `cartao/`, que não vai para o GitHub.
 
 **Regras da cifra (Pigpen):**
 
-- Na carta à mão, escrever sem acentos e com "c" no lugar de "ç". A versão no jogo tem a acentuação normal.
+- No cartão, a cifra vai sem acentos e com "c" no lugar de "ç"; números ficam em algarismos. A versão no jogo tem a acentuação normal.
 - A tabela da cifra é feita uma vez (imagem em `assets/ui/cifra.png`) e usada no jogo e no livro-guia.
-- O texto do jogo e o da carta física têm que ser idênticos: primeiro escreve no digital, depois copia à mão.
+- O texto do jogo e o da carta física têm que ser idênticos: se mudar um, muda o outro.
 
 ## 5. Estrutura Narrativa e Loop de Gameplay
 
@@ -122,7 +124,7 @@ soft dark outline, warm winter palette, Stardew Valley inspired
 **Fluxo de progressão:**
 
 1. **Despertar (Vila Central):** ela acorda em casa, sai, lê o bilhete na porta e conversa com o Carteiro na praça.
-2. **Três mundos, nesta ordem:** Maracujá (oeste), Cinema (norte) e Academia / Sociedade dos Poetas Mortos (leste). O Carteiro vem ao encontro dela em cada volta à vila e conta o próximo passo, e para ela se tentar ir fora de ordem. Uma seta dourada aponta o caminho. Com os três pedaços, a câmera mostra a casa dela brilhando.
+2. **Três mundos, nesta ordem:** Maracujá (oeste), Cinema (norte) e Academia / Sociedade dos Poetas Mortos (leste). Ela anda livre pela vila, sem seta no mapa (a seta tirava a ambientação). O Carteiro, na praça, conta o próximo passo para quem perguntar e só vem atrás dela se ela tentar ir fora de ordem. Com os três pedaços, ele vem dar a notícia e a câmera mostra a casa dela brilhando.
 3. **Uma missão por mundo:** cada uma inspirada nos gostos dela; cada uma dá 1 dos 3 fragmentos da chave.
 4. **Desfecho:** com os 3 fragmentos, ela volta para casa. Os fragmentos se encaixam na mesa da sala e abrem a tela final com a carta.
 
@@ -350,9 +352,9 @@ Ao pegar o 3º fragmento, o objetivo muda para **"Volte pra casa"**. Em casa, ao
 4. **Mensagem final:** "A carta de verdade tá na caixa. Essa aqui é só a tradução."
 5. **Créditos:** "Feito por Angelo, pra você.", seguido dos créditos de assets.
 
-**Como ficou (07/12):** em casa, ela arrasta os três pedaços até formar a chave, a chave abre o envelope e a carta desce devagar no papel (dá para arrastar com o dedo). Depois vêm o verso, a imagem dos dois com a mensagem final e os créditos. A mesa da sala deixa reler. Faltam a **carta** (`final.carta`, em `src/data/textos.js`) e a ilustração **`final-nos`** (colocar em `assets/final`, rodar `python arte-base/arte_academia.py` e trocar `TEM_FOTO` para `true` em `src/scenes/Final.js`); até lá aparece um desenho com os personagens do jogo.
+**Como ficou (07/12):** em casa, ela arrasta os três pedaços até formar a chave, a chave abre o envelope e a carta desce devagar no papel (dá para arrastar com o dedo). Depois vêm o verso, a imagem dos dois com a mensagem final e os créditos. A mesa da sala deixa reler. A carta já é a definitiva. Falta a ilustração **`final-nos`** (colocar em `assets/final`, rodar `python arte-base/arte_academia.py` e trocar `TEM_FOTO` para `true` em `src/scenes/Final.js`); até lá aparece um desenho com os personagens do jogo.
 
-> **Sobre a carta:** ela não precisa estar pronta para começar o jogo. O texto só entra na Etapa 6; até lá o jogo usa um texto provisório. Prazo sugerido: texto digital até 18/12 → cola no `textos.js` → copia à mão em Pigpen (reservar 1 ou 2 noites). Dicas: 1 página; fala dela e de vocês; não explica as referências do jogo, porque ela vai pegar todas.
+> **Sobre a carta:** pronta em 07/12. O texto está em `final.carta`, no `textos.js`, e o cartão impresso tem o mesmo texto em Pigpen.
 
 ## 10. Roteiro de Desenvolvimento e Cronograma
 
@@ -373,7 +375,7 @@ Não comece as etapas seguintes. No fim, me diga como testar no celular.
 | 4. Mundo do Cinema | Mapa, Diretor, seleção 3 × 3, player do trailer, Doguinho. | 14–15/12 |
 | 5. Academia + caverna | Sala, Professor, subir na mesa com camada oculta, caverna, rasgar o livro, caixa de texto do verso. | 16–17/12 |
 | 6. Final, áudio, PWA e deploy | Retorno à casa, tela final, créditos, faixas do Suno, manifest + service worker + botão "Instalar jogo", publicação no GitHub Pages, gerar o QR code. | 18–20/12 |
-| 7. Teste e montagem | Teste no Android dela (ou num igual), ajustes, imprimir o QR, montar o livro-guia, escrever a carta à mão. | 21–23/12 |
+| 7. Teste e montagem | Teste no Android dela (ou num igual), ajustes, imprimir o QR, montar o livro-guia, imprimir o cartão de Natal. | 21–23/12 |
 
 **Ordem de corte se atrasar:** easter eggs da casa → animação dos slides do trailer → música (fica só o botão da playlist). Os 3 mundos e a tela final não saem.
 
@@ -402,7 +404,7 @@ O Claude avisa o Angelo no começo de cada etapa do que ela precisa, e de novo q
 - [x] **Falas dos moradores da vila:** conversa leve de Natal, em `src/data/textos.js`.
 - [x] **Cor do HB20:** o de verdade é branco, mas o desenho prata fica como está (decisão do Angelo).
 - [x] **7 ilustrações do trailer** no Leonardo AI (em `assets/trailer`).
-- [ ] **Texto da carta** (Etapa 6, até 18/12).
+- [x] **Texto da carta** (em `src/data/textos.js`, `final.carta`).
 - [x] **9 faixas do Suno**, em `assets/audio` (o jogo usa as versões leves de `assets/audio/jogo`).
 - [x] **Ilustração `final-casa`.**
 - [ ] **Ilustração `final-nos`** (a foto dos dois em pixel art): o Angelo vai tirar a foto na semana de 07/12 e gerar.

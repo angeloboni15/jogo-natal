@@ -13,11 +13,11 @@ const POSTO = { x: 256, y: 232 };                 // onde o Carteiro fica, na pr
 const CORRIDA = 150;                              // velocidade dele quando sai correndo
 const PORTA = { x: V.casaDela.x + 40, y: V.casaDela.y + 54 };
 
-// Cada saída: o mundo, onde fica, o caminho do Carteiro até lá e para que lado ela recua.
+// Cada saída: o mundo, o caminho do Carteiro até lá e para que lado ela recua.
 const SAIDAS = {
-  oeste: { mundo: 'maracuja', x: 16, y: 214, giro: 180, rota: [{ x: 200, y: 222 }], volta: { x: 40, y: 0 } },
-  norte: { mundo: 'cinema', x: 312, y: 22, giro: -90, rota: [{ x: 276, y: 222 }, { x: 278, y: 156 }, { x: 312, y: 146 }], volta: { x: 0, y: 36 } },
-  leste: { mundo: 'academia', x: 624, y: 214, giro: 0, rota: [{ x: 262, y: 250 }, { x: 440, y: 248 }, { x: 470, y: 222 }], volta: { x: -40, y: 0 } },
+  oeste: { mundo: 'maracuja', rota: [{ x: 200, y: 222 }], volta: { x: 40, y: 0 } },
+  norte: { mundo: 'cinema', rota: [{ x: 276, y: 222 }, { x: 278, y: 156 }, { x: 312, y: 146 }], volta: { x: 0, y: 36 } },
+  leste: { mundo: 'academia', rota: [{ x: 262, y: 250 }, { x: 440, y: 248 }, { x: 470, y: 222 }], volta: { x: -40, y: 0 } },
 };
 
 /** Vila Central: a praça, as lojinhas, a casa dela e os três caminhos. */
@@ -36,11 +36,9 @@ export class Vila extends Mapa {
       norte: { x: 312, y: 34, direcao: 'baixo' },
       leste: { x: 614, y: 220, direcao: 'esquerda' },
     }, 'casa');
-    this.criarSeta();
     if (this.voltaPraCasa) this.acenderCasa();
-    // Chegou de um mundo com um pedaço novo? O Carteiro vem contar o próximo passo.
-    const n = estado.fragmentos.length;
-    if (SAIDAS[this.entrada] && n > (estado.marcos.guia || 0) && !estado.marcos.final) this.time.delayedCall(500, () => this.carteiroGuia(SAIDAS[this.entrada]));
+    // Entre um mundo e outro ela anda livre. Só com a chave completa o Carteiro vem chamar para casa, uma vez.
+    if (SAIDAS[this.entrada] && this.voltaPraCasa && estado.marcos.guia !== 3) this.time.delayedCall(500, () => this.carteiroGuia(SAIDAS[this.entrada]));
   }
 
   /** Já tem os três pedaços e ainda não abriu a carta. */
@@ -282,19 +280,16 @@ export class Vila extends Mapa {
     efeito('susto');
     this.tweens.add({ targets: susto, scale: 1, duration: 220, ease: 'Back.out' });
 
-    // Ele entra correndo já perto da borda da tela, para ela não ficar esperando.
+    // Vem de onde estiver, pelo caminho da saída, sem voltar para trás. De longe, corre mais.
     this.tweens.killTweensOf(c);
     const lado = { x: Math.sign(volta.x), y: Math.sign(volta.y) };
-    const pontos = [...rota, { x: ela.x + lado.x * 18, y: ela.y + lado.y * 20 }];
-    if (Phaser.Math.Distance.Between(c.x, c.y, ela.x, ela.y) > 250) {
-      const fim = rota[rota.length - 1];
-      const ini = { x: Phaser.Math.Clamp(ela.x + lado.x * 230, 0, this.larg), y: Phaser.Math.Clamp(ela.y + lado.y * 190, 0, this.alt) };
-      if (lado.x) ini.y = fim.y; else ini.x = fim.x;
-      c.setPosition(ini.x, ini.y);
-      pontos.splice(0, rota.length);
-    }
+    const longe = (p) => Phaser.Math.Distance.Between(c.x, c.y, p.x, p.y);
+    const paradas = [POSTO, ...rota];
+    const perto = paradas.reduce((m, p, i) => (longe(p) < longe(paradas[m]) ? i : m), 0);
+    const pontos = [...paradas.slice(perto + 1), { x: ela.x + lado.x * 18, y: ela.y + lado.y * 20 }];
+    const velocidade = Math.max(CORRIDA, longe(ela) / 1.7);
     await this.esperar(450);
-    await this.correr(pontos);
+    await this.correr(pontos, velocidade);
     const oposta = { esquerda: 'direita', direita: 'esquerda', cima: 'baixo', baixo: 'cima' };
     c.play(`carteiro_anda-parada-${c.direcao}`);
     this.direcao = oposta[c.direcao];
@@ -333,11 +328,11 @@ export class Vila extends Mapa {
     this.carteiroVolta(saida);
   }
 
-  /** Ela voltou com um pedaço novo: ele conta para onde ir agora. Com os três, a câmera mostra a casa dela. */
+  /** Ela voltou com a chave completa: ele dá a notícia e a câmera mostra a casa dela brilhando. */
   async carteiroGuia(saida) {
     await this.carteiroVem(saida, this.recado(), false);
     estado.marcos.guia = estado.fragmentos.length;
-    if (this.voltaPraCasa) await this.mostrarCasa();
+    await this.mostrarCasa();
     this.carteiroVolta(saida);
   }
 
@@ -359,38 +354,6 @@ export class Vila extends Mapa {
       const h = criarHalo(this, PORTA.x, PORTA.y + dy, raio, 0xffd75e).setDepth(9200).setAlpha(0.25);
       this.tweens.add({ targets: h, alpha: vai, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
-  }
-
-  // ------------------------------------------------------------ seta dourada: para onde ir agora
-  criarSeta() {
-    const g = this.add.graphics();                       // desenhada apontando para a direita
-    g.fillStyle(0x7a4a3a).fillTriangle(-9, -12, -9, 12, 13, 0).fillStyle(0xffd75e).fillTriangle(-6, -7, -6, 7, 8, 0);
-    this.seta = this.add.container(0, 0, [g]).setDepth(9650);
-  }
-
-  destino() {
-    if (estado.marcos.final) return null;
-    if (!this.missaoPega) return estado.marcos.bilhete ? { x: this.carteiro.x, y: this.carteiro.y - 42, giro: 90 } : { x: PORTA.x - 15, y: PORTA.y - 40, giro: 90 };
-    if (this.voltaPraCasa) return { x: PORTA.x, y: PORTA.y - 44, giro: 90 };
-    return Object.values(SAIDAS).find((s) => s.mundo === proximoMundo());
-  }
-
-  moverSeta(tempo) {
-    const d = this.destino();
-    const perto = d && Phaser.Math.Distance.Between(this.ela.x, this.ela.y, d.x, d.y) < 40;
-    this.seta.setVisible(Boolean(d) && !perto && !this.emCena && !this.ui.ocupada);
-    if (!d) return;
-    const v = this.cameras.main.worldView;
-    const x = Phaser.Math.Clamp(d.x, v.x + 24, v.right - 24), y = Phaser.Math.Clamp(d.y, v.y + 48, v.bottom - 24);
-    const naTela = v.contains(d.x, d.y);                 // longe, fica na beirada da tela, apontando o rumo
-    const giro = naTela ? d.giro : Phaser.Math.RadToDeg(Math.atan2(d.y - this.ela.y, d.x - this.ela.x));
-    const vai = Math.sin(tempo / 220) * 4, r = Phaser.Math.DegToRad(giro);
-    this.seta.setPosition(x + Math.cos(r) * vai, y + Math.sin(r) * vai).setAngle(giro);
-  }
-
-  update(tempo, delta) {
-    super.update(tempo, delta);
-    if (this.seta && this.ui?.dialogo && !this.saindo) this.moverSeta(tempo);
   }
 
   /** Os três caminhos, na ordem da história. */

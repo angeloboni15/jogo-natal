@@ -60,8 +60,9 @@ export class Academia extends Mapa {
     this.mesa = this.apoiar('mesa_professor', MESA.x, MESA.y, { base: [62, 22] });
     this.interativo({
       ...MESA, altura: 52, alcance: 42,
-      conversa: () => (estado.marcos.livro ? T.mesaDepois : T.mesa),
-      perguntar: () => !estado.marcos.livro,
+      // Só dá para subir depois de falar com o Professor.
+      conversa: () => (estado.marcos.livro ? T.mesaDepois : estado.marcos.professor ? T.mesa : T.mesaAntes),
+      perguntar: () => Boolean(estado.marcos.professor && !estado.marcos.livro),
       depois: (sim) => { if (sim && !estado.marcos.livro) this.subirNaMesa(); },
     });
     for (const [x, y] of [...VAZIAS, ...ALUNOS.map(([, x, y]) => [x, y])]) this.apoiar('carteira', x, y, { base: [32, 18] });

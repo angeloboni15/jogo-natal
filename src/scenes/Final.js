@@ -133,7 +133,7 @@ export class Final extends MiniJogo {
     await this.mover([papel, carta], { alpha: 1, duration: 900 });
 
     const topo = carta.y, fim = Math.min(topo, P.t + P.a - 24 - carta.height);
-    let alvo = topo, parada = 0;
+    let alvo = topo, parada = 7000;                       // dá tempo de ler o começo antes de rolar
     const soltar = this.ouvir({ mover: (p) => { if (p.apertado) { alvo = Clamp(alvo + p.dy * 1.4, fim, topo); parada = 2500; } } });
     const rodar = (_, __, ___, dy) => { alvo = Clamp(alvo - dy * 0.4, fim, topo); parada = 2500; };
     this.input.on('wheel', rodar);

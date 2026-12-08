@@ -77,7 +77,7 @@ export const TEXTOS = {
       'Pediu pra avisar que deixou três coisas pra você, cada uma num lugar. A primeira está no pomar, a oeste.',
       'Não vi o rosto, mas por baixo do capuz tava com o manto do Corinthians.',
     ],
-    // a cada volta à vila ele vem ao encontro dela e conta o próximo passo
+    // o próximo passo, quando ela fala com ele na praça (com os três pedaços, ele vem até ela)
     faltam2: [
       'Opa, que cheiro bom de maracujá! Então você achou o primeiro pedaço.',
       'O segundo está no estúdio, ao norte. O cara de capuz disse que lá ninguém entende mais de cinema do que você.',
@@ -401,6 +401,7 @@ export const TEXTOS = {
     },
     achou: { nome: 'Professor', falas: ['Você viu o que ninguém vê do chão. A passagem é sua.'] },
     depois: { nome: 'Professor', falas: ['A turma não fala de outra coisa. Só do seu verso.'] },
+    mesaAntes: { nome: 'Mesa do Professor', falas: ['A mesa do Professor. Melhor falar com ele antes de mexer aqui.'] },
     mesa: { nome: 'Mesa do Professor', falas: ['Subir na mesa?'] },
     mesaDepois: { nome: 'Mesa do Professor', falas: ['Ficou a marca da sua bota. O Professor disse pra não limpar.'] },
     deCima: { nome: '', falas: ['Daqui de cima, a sala é outra.', 'Tem alguma coisa escrita nos livros...'] },
@@ -444,19 +445,19 @@ export const TEXTOS = {
   // O final, na mesa da sala
   final: {
     montar: 'Junte os três pedaços da chave',
-    // PROVISÓRIO: trocar pelo texto da carta do Angelo. Cada item é um parágrafo.
-    // Tem que ser idêntico ao da carta escrita à mão.
+    // A carta do Angelo. Cada item é um parágrafo. O cartão impresso, em cifra, tem este mesmo texto:
+    // se mudar aqui, tem que mudar lá.
     carta: [
-      '[CARTA PROVISÓRIA]',
-      'Aqui vai entrar o texto da carta do Angelo, igualzinho ao da carta escrita à mão.',
-      'Este segundo parágrafo só existe para testar o tamanho do papel e a rolagem. A carta desce sozinha, bem devagar, e também dá para arrastar com o dedo, para cima e para baixo.',
-      'Uma página escrita à mão cabe aqui com folga. Se a carta for mais comprida, não tem problema: o papel continua descendo.',
-      'Quando o texto de verdade chegar, é só trocar estas linhas no arquivo de textos.',
-      '[FIM DA CARTA PROVISÓRIA]',
+      '2026 finalmente chega ao fim, um ano que poderia ter sido extremamente normal, estressante e que só serviria pra cumprir tabela. Se não fosse por um detalhe: eu conheci você.',
+      'Desde o primeiro momento que te vi, conforme já comentei, te achei radiante. Com um brilho e um carisma únicos, um jeito incrível de ver o mundo e com um senso de responsabilidade que admirei desde o primeiro momento.',
+      'Conversar com você me acalma, adoro te incluir no meu mundo e amo também quando você me inclui no seu.',
+      'Espero que tenha gostado desse pequeno jogo que fiz pra você, pra sempre se recordar desse nosso primeiro Natal namorando, mesmo quando estivermos velhinhos, com 80 anos, brigando com os gatos.',
+      'Agradeço por estar comigo, por ser essa pessoa maravilhosa.',
+      'Angelo',
     ],
     verCifra: 'Ver a chave da cifra',
     seguir: 'Continuar',
-    cifra: 'A chave da carta escrita à mão',
+    cifra: 'A chave do seu cartão de Natal',
     fechar: 'Voltar pra carta',
     seuVerso: 'O seu verso:',
     semVerso: 'Carpe Diem.',

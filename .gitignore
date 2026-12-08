@@ -25,3 +25,6 @@ assets/audio/*.mp3
 # imagens originais da tela final (o jogo usa as versões leves de assets/final/jogo)
 assets/final/*.jpg
 assets/final/*.png
+
+# cartão de Natal para imprimir (pessoal, não vai para o GitHub)
+cartao/
