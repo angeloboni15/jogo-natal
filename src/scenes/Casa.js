@@ -3,7 +3,7 @@ import { estado, salvar } from '../data/estado.js';
 import { LINKS, TEXTOS } from '../data/textos.js';
 import { Mapa } from '../mapa/Mapa.js';
 import { varal } from '../mapa/cenario.js';
-import { COR_DAS_LUZES, DENTRO_DE_CASA, criarLuz } from '../mapa/clima.js';
+import { COR_DAS_LUZES, DENTRO_DE_CASA, criarHalo, criarLuz } from '../mapa/clima.js';
 
 const T = 16, COL = 12, LIN = 9;          // sala de 12x9 quadradinhos
 const X0 = 16, Y0 = 16;                   // margem em volta da sala
@@ -44,6 +44,7 @@ export class Casa extends Mapa {
     const abrir = async () => {
       await this.jogar('Final');
       estado.marcos.final = true;
+      this.brilhoDaMesa?.destroy();
       salvar();
       this.voltar();
     };
@@ -127,6 +128,11 @@ export class Casa extends Mapa {
     this.conversa('sofa', 96, 86, { altura: 34 });
 
     this.movel('mesa', 76, 99, { base: 12 });
+    if (estado.fragmentos.length >= 3 && !estado.marcos.final) {       // a chave está completa: a mesa chama por ela
+      const h = criarHalo(this, X0 + 96, Y0 + 106, 52, 0xffd75e).setDepth(9200).setAlpha(0.3);
+      this.tweens.add({ targets: h, alpha: 1, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.brilhoDaMesa = h;
+    }
     this.conversa('mesa', 96, 120, { altura: 30, alcance: 22, aoInteragir: () => this.usarMesa() });
 
     const comoda = this.movel('comoda', 4, 78, { base: 13 });

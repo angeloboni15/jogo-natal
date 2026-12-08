@@ -28,7 +28,13 @@ export const TEXTOS = {
     sair: 'Saia de casa',
     bilhete: 'Leia o bilhete na sua porta',
     carteiro: 'Fale com o Carteiro na praça',
-    pedacos: 'Pedaços da chave: {n}/3',
+    vila: 'Volte pra vila',
+    // para onde ir agora; {n} é quantos pedaços ela já tem
+    ir: {
+      maracuja: 'Vá ao pomar, a oeste ({n}/3)',
+      cinema: 'Vá ao estúdio, ao norte ({n}/3)',
+      academia: 'Vá à academia, a leste ({n}/3)',
+    },
     voltar: 'Volte pra casa',
     pizzaiolo: 'Fale com o Pizzaiolo',
     ingredientes: 'Ingredientes: {n}/4',
@@ -68,12 +74,28 @@ export const TEXTOS = {
     alcancou: 'Ei! Espera! Ufa... Você já leu o bilhete, né? Tenho um recado pra você.',
     nenhum: [
       'Bom dia! Um cara de capuz passou aqui de madrugada.',
-      'Pediu pra avisar que deixou coisas pra você: no pomar a oeste, no estúdio ao norte e na academia a leste. A ordem tanto faz.',
+      'Pediu pra avisar que deixou três coisas pra você, cada uma num lugar. A primeira está no pomar, a oeste.',
       'Não vi o rosto, mas por baixo do capuz tava com o manto do Corinthians.',
     ],
-    falta1: ['Achou mais um? Falta 1. O pomar fica a oeste, o estúdio ao norte e a academia a leste.'],
-    faltam2: ['Achou mais um? Faltam 2. O pomar fica a oeste, o estúdio ao norte e a academia a leste.'],
-    todos: ['Achou os três! Ele mandou dizer pra você voltar pra casa.'],
+    // a cada volta à vila ele vem ao encontro dela e conta o próximo passo
+    faltam2: [
+      'Opa, que cheiro bom de maracujá! Então você achou o primeiro pedaço.',
+      'O segundo está no estúdio, ao norte. O cara de capuz disse que lá ninguém entende mais de cinema do que você.',
+    ],
+    falta1: [
+      'Dois pedaços! Já tem gente na praça falando do seu teaser.',
+      'O último está na academia, a leste. Ele me pediu pra deixar esse por fim. Disse que era o mais importante.',
+    ],
+    todos: [
+      'Você achou os três!',
+      'Ele mandou um último recado: volta pra casa.',
+      'E olha, entrego carta há trinta anos. Nunca vi ninguém tão nervoso por causa de uma.',
+    ],
+    // quando ela tenta ir a um mundo que ainda não é a vez
+    foraDeOrdem: {
+      maracuja: ['Ei, por aí ainda não! O cara de capuz foi bem claro: primeiro, o pomar. Fica a oeste.'],
+      cinema: ['Ei, por aí ainda não! Agora é a vez do estúdio. Fica ao norte.'],
+    },
   },
 
   // Easter eggs dos cachorros (GDD, seção 7)

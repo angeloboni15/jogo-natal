@@ -1,5 +1,5 @@
 // GERADO por ferramentas/gerar_offline.mjs. Não editar à mão.
-const VERSAO = '6210eabc';
+const VERSAO = '878f40f8';
 const CACHE = 'feliz-natal-rayh';
 const ARQUIVOS = {
  "assets/academia/carteira.png": "0b755a305293593fe3c111898541d380e2a4a5ab",
@@ -144,8 +144,9 @@ const ARQUIVOS = {
  "src/data/estado.js": "a5f426e7d8ea22dd420a4099c11f63b126f56b39",
  "src/data/mapaPomar.js": "bf76bb8dc141d44632249fb603107ccd15ac3590",
  "src/data/mapaVila.js": "752e9c2abd5e28572efc336e242be8bfbbedb257",
- "src/data/objetivo.js": "03e517557bf80dc3b74ff45bc52079d8d9b9ff87",
- "src/data/textos.js": "1416ed0efb271d483d150749abda420074de4618",
+ "src/data/objetivo.js": "390d8766a4db9a26d2c6b7783f740974a34af4ca",
+ "src/data/ordem.js": "32ab1ec248beb68d9d0b8d57a1927657dacc85e7",
+ "src/data/textos.js": "94fa7e4719f2bac9f17a2aca608a6ddaa2de11a0",
  "src/main.js": "7d54b3c4e25b323b9874a615f0c09d7f8a86f90b",
  "src/mapa/Mapa.js": "03b3b6c9a29eed603a09a57d3f12469813deaf74",
  "src/mapa/cenario.js": "2fe554bdc4a767fdec8b9062283425378d59f1df",
@@ -154,7 +155,7 @@ const ARQUIVOS = {
  "src/scenes/Abertura.js": "8a8b2a3982454064cfeeb3e8b95219cf4eec2029",
  "src/scenes/Academia.js": "e9e4eb9f4eb0217c924effdcb2e2af46b2dcbb26",
  "src/scenes/Boot.js": "7124914001355450fa8405913c4a852d710b800d",
- "src/scenes/Casa.js": "bd77c8ec8a043adad3a505286629a92c91f2cd08",
+ "src/scenes/Casa.js": "04730710ee33c4d082a828da0072a7d41a173ded",
  "src/scenes/Caverna.js": "21767c8ff4c54c52271057aa012bc237acbf050a",
  "src/scenes/Cozinha.js": "6284b05b4b83940dd4ad7ed032e7a619608fe2ef",
  "src/scenes/Estudio.js": "8c02c72598324ed6bef0ca9141f03448e5b9a06a",
@@ -166,7 +167,7 @@ const ARQUIVOS = {
  "src/scenes/Ritual.js": "58d62e26a6a2b8c095cb51a776adc62d958a5a6a",
  "src/scenes/Titulo.js": "6db30434560bb7e33e46eb7019625ce37feb30dd",
  "src/scenes/Trailer.js": "86a3e11bb27a3c6208a86c565c2752bfd67c2edb",
- "src/scenes/Vila.js": "69283bd0ed833f6b03605263053f5677d3617f6b",
+ "src/scenes/Vila.js": "cc1db9a163b30c4d15b018414aeea7dc5597ec09",
  "src/ui/Botao.js": "b8664428d994cf71411ba6467e8050ab5c4efbf5",
  "src/ui/BotaoAcao.js": "5f34e1e129bb34996afbc771d975c95d2268006e",
  "src/ui/BotaoSom.js": "83a29ce93b2399b3959b5de42df00a14b5f69d9c",

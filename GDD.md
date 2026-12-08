@@ -28,7 +28,7 @@ O projeto é um micro-RPG 2.5D narrativo com puzzles leves, feito como presente 
 - **Personalização genuína:** cada região reflete uma faceta real dela, sem virar quiz de casal.
 - **Fofo e leve:** humor gentil, só com piadas internas que ela conhece. Regra de ouro: se uma frase serviria para qualquer casal, ela sai do jogo.
 - **Atmosfera natalina:** neve, luzinhas quentes, aconchego em toda a jornada.
-- **Exploração leve e não linear:** mapas pequenos e caprichados; ela visita os três mundos na ordem que quiser.
+- **Exploração leve, com a história em ordem (mudou em 07/12, a pedido do Angelo):** mapas pequenos e caprichados; maracujá → cinema → academia → casa, para o final ter peso. Os mundos terminados continuam abertos para passear.
 - **Ponte físico + digital:** o jogo entrega a carta traduzida; a carta escrita à mão fica como lembrança.
 
 ## 2. Especificações Técnicas e Arquitetura
@@ -122,7 +122,7 @@ soft dark outline, warm winter palette, Stardew Valley inspired
 **Fluxo de progressão:**
 
 1. **Despertar (Vila Central):** ela acorda em casa, sai, lê o bilhete na porta e conversa com o Carteiro na praça.
-2. **Exploração livre:** Mundo do Maracujá (oeste), Mundo do Cinema (norte) e Academia / Sociedade dos Poetas Mortos (leste), em qualquer ordem.
+2. **Três mundos, nesta ordem:** Maracujá (oeste), Cinema (norte) e Academia / Sociedade dos Poetas Mortos (leste). O Carteiro vem ao encontro dela em cada volta à vila e conta o próximo passo, e para ela se tentar ir fora de ordem. Uma seta dourada aponta o caminho. Com os três pedaços, a câmera mostra a casa dela brilhando.
 3. **Uma missão por mundo:** cada uma inspirada nos gostos dela; cada uma dá 1 dos 3 fragmentos da chave.
 4. **Desfecho:** com os 3 fragmentos, ela volta para casa. Os fragmentos se encaixam na mesa da sala e abrem a tela final com a carta.
 
@@ -176,17 +176,11 @@ Ninguém sabe quem é, e o jogo não insiste nisso. Só duas pistas discretas ap
 >
 > Bom dia! Um cara de capuz passou aqui de madrugada.
 >
-> Pediu pra avisar que deixou coisas pra você: no pomar a oeste, no estúdio ao norte e na academia a leste. A ordem tanto faz.
+> Pediu pra avisar que deixou três coisas pra você, cada uma num lugar. A primeira está no pomar, a oeste.
 >
 > Não vi o rosto, mas por baixo do capuz tava com o manto do Corinthians.
 
-> **CARTEIRO — 1 OU 2 FRAGMENTOS**
->
-> Achou mais um? Falta(m) [3 − fragmentos]. O pomar fica a oeste, o estúdio ao norte e a academia a leste.
-
-> **CARTEIRO — 3 FRAGMENTOS**
->
-> Achou os três! Ele mandou dizer pra você voltar pra casa.
+As falas com 1, 2 e 3 pedaços estão em `src/data/textos.js` (`carteiro`).
 
 ### Mapa 2 — Mundo do Maracujá (oeste)
 

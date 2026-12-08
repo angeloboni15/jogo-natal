@@ -2,6 +2,7 @@ import { efeito } from '../audio/som.js';
 import { texto } from '../config.js';
 import { TEXTOS } from '../data/textos.js';
 import { estado } from '../data/estado.js';
+import { liberado, proximoMundo } from '../data/ordem.js';
 import { MAPA_VILA as V } from '../data/mapaVila.js';
 import { Mapa } from '../mapa/Mapa.js';
 import { TILE, PECAS, registrarPecas, desenharChao, varal, enfeitarCasa } from '../mapa/cenario.js';
@@ -11,6 +12,13 @@ const PRACA = { x: 312, y: 232 };                 // pé da árvore de Natal
 const POSTO = { x: 256, y: 232 };                 // onde o Carteiro fica, na praça
 const CORRIDA = 150;                              // velocidade dele quando sai correndo
 const PORTA = { x: V.casaDela.x + 40, y: V.casaDela.y + 54 };
+
+// Cada saída: o mundo, onde fica, o caminho do Carteiro até lá e para que lado ela recua.
+const SAIDAS = {
+  oeste: { mundo: 'maracuja', x: 16, y: 214, giro: 180, rota: [{ x: 200, y: 222 }], volta: { x: 40, y: 0 } },
+  norte: { mundo: 'cinema', x: 312, y: 22, giro: -90, rota: [{ x: 276, y: 222 }, { x: 278, y: 156 }, { x: 312, y: 146 }], volta: { x: 0, y: 36 } },
+  leste: { mundo: 'academia', x: 624, y: 214, giro: 0, rota: [{ x: 262, y: 250 }, { x: 440, y: 248 }, { x: 470, y: 222 }], volta: { x: -40, y: 0 } },
+};
 
 /** Vila Central: a praça, as lojinhas, a casa dela e os três caminhos. */
 export class Vila extends Mapa {
@@ -28,7 +36,15 @@ export class Vila extends Mapa {
       norte: { x: 312, y: 34, direcao: 'baixo' },
       leste: { x: 614, y: 220, direcao: 'esquerda' },
     }, 'casa');
+    this.criarSeta();
+    if (this.voltaPraCasa) this.acenderCasa();
+    // Chegou de um mundo com um pedaço novo? O Carteiro vem contar o próximo passo.
+    const n = estado.fragmentos.length;
+    if (SAIDAS[this.entrada] && n > (estado.marcos.guia || 0) && !estado.marcos.final) this.time.delayedCall(500, () => this.carteiroGuia(SAIDAS[this.entrada]));
   }
+
+  /** Já tem os três pedaços e ainda não abriu a carta. */
+  get voltaPraCasa() { return !proximoMundo() && !estado.marcos.final; }
 
   /** Todo o cenário. A cena de abertura usa este mesmo mapa, só que de noite. */
   montar(ambiente) {
@@ -195,10 +211,13 @@ export class Vila extends Mapa {
     this.interativo({
       ...POSTO, alvo: this.carteiro, altura: 34,
       conversa: () => {
-        const t = TEXTOS.carteiro, n = Math.min(3, estado.fragmentos.length);
-        return { nome: t.nome, falas: n === 0 && !estado.marcos.bilhete ? t.antes : [t.nenhum, t.faltam2, t.falta1, t.todos][n] };
+        const t = TEXTOS.carteiro;
+        return { nome: t.nome, falas: !this.missaoPega && !estado.marcos.bilhete ? t.antes : this.recado() };
       },
-      depois: () => { if (estado.marcos.bilhete) estado.marcos.carteiro = true; },
+      depois: () => {
+        if (estado.marcos.bilhete) estado.marcos.carteiro = true;
+        estado.marcos.guia = estado.fragmentos.length;
+      },
     });
 
     const hachi = { x: PORTA.x + 34, y: PORTA.y + 30 };
@@ -225,6 +244,12 @@ export class Vila extends Mapa {
 
   get missaoPega() { return Boolean(estado.marcos.bilhete && estado.marcos.carteiro) || estado.fragmentos.length > 0; }
 
+  /** O que o Carteiro tem a dizer, conforme o próximo passo da história. */
+  recado() {
+    const t = TEXTOS.carteiro;
+    return { maracuja: t.nenhum, cinema: t.faltam2, academia: t.falta1 }[proximoMundo()] ?? t.todos;
+  }
+
   /** Leva o Carteiro por uma lista de pontos. */
   async correr(pontos, velocidade = CORRIDA) {
     const c = this.carteiro;
@@ -241,15 +266,14 @@ export class Vila extends Mapa {
   }
 
   /**
-   * Sem a missão ela não sai da vila: o Carteiro vem correndo e para ela, como um certo professor e a grama alta.
-   * rota: pontos entre o posto dele e a saída. volta: para onde ela dá uns passinhos depois.
+   * O Carteiro vem correndo até ela e fala. rota: pontos entre o posto dele e a saída.
+   * volta: lado de dentro da vila. recuar: no fim, os dois dão uns passinhos para dentro.
    */
-  async carteiroImpede(rota, volta) {
+  async carteiroVem({ rota, volta }, falas, recuar) {
     this.emCena = true;
     this.ui.controles(false);
     const { ela, carteiro: c } = this;
-    const t = TEXTOS.carteiro;
-    const vez = this.chamada = (this.chamada || 0) + 1;
+    this.chamada = (this.chamada || 0) + 1;
 
     const susto = this.add.container(ela.x, ela.y - 34, [
       this.add.graphics().fillStyle(0x3a3a50).fillRoundedRect(-9, -11, 18, 21, 5).fillStyle(0xfff6dc).fillRoundedRect(-8, -10, 16, 19, 4),
@@ -269,44 +293,113 @@ export class Vila extends Mapa {
       c.setPosition(ini.x, ini.y);
       pontos.splice(0, rota.length);
     }
-    await new Promise((ok) => { this.time.delayedCall(450, ok); });
+    await this.esperar(450);
     await this.correr(pontos);
     const oposta = { esquerda: 'direita', direita: 'esquerda', cima: 'baixo', baixo: 'cima' };
     c.play(`carteiro_anda-parada-${c.direcao}`);
     this.direcao = oposta[c.direcao];
     susto.destroy();
 
-    if (estado.marcos.bilhete) {
-      await this.dizer({ nome: t.nome, falas: [t.alcancou, ...t.nenhum] });
-      estado.marcos.carteiro = true;
-    } else {
-      await this.dizer({ nome: t.nome, falas: t.impede });
-      // Ela volta uns passinhos para dentro da vila, com ele indo na frente.
-      this.ui.controles(false);
-      this.direcao = c.direcao = oposta[c.direcao];
-      this.correr([{ x: c.x + volta.x, y: c.y + volta.y }], 72);
-      this.andandoSozinha = true;
-      await new Promise((ok) => { this.tweens.add({ targets: ela, x: ela.x + volta.x, y: ela.y + volta.y, duration: 620, onComplete: ok }); });
-      this.andandoSozinha = false;
-    }
+    await this.dizer({ nome: TEXTOS.carteiro.nome, falas });
+    this.ui.controles(false);
+    if (!recuar) return;
+    this.direcao = c.direcao = oposta[c.direcao];
+    this.correr([{ x: c.x + volta.x, y: c.y + volta.y }], 72);
+    this.andandoSozinha = true;
+    await new Promise((ok) => { this.tweens.add({ targets: ela, x: ela.x + volta.x, y: ela.y + volta.y, duration: 620, onComplete: ok }); });
+    this.andandoSozinha = false;
+  }
+
+  /** Devolve o controle para ela e manda o Carteiro de volta ao posto. */
+  async carteiroVolta({ rota }) {
+    const vez = this.chamada;
     this.ui.controles(true);
     this.emCena = false;
     this.guardar();
-
     await this.correr([...rota].reverse().concat(POSTO), 110);
-    if (vez === this.chamada) c.play('carteiro');          // só se ele não foi chamado de novo no caminho
+    if (vez === this.chamada) this.carteiro.play('carteiro');      // só se ele não foi chamado de novo no caminho
   }
 
-  /** Os três caminhos. */
+  /** Sem a missão, ou fora de ordem, ela não passa: ele vem e para ela, como um certo professor e a grama alta. */
+  async carteiroImpede(saida) {
+    const t = TEXTOS.carteiro;
+    let falas = t.foraDeOrdem[proximoMundo()], recuar = true;
+    if (!this.missaoPega) {
+      falas = estado.marcos.bilhete ? [t.alcancou, ...t.nenhum] : t.impede;
+      recuar = !(estado.marcos.bilhete && liberado(saida.mundo));  // recebeu o recado na saída certa: pode seguir
+    }
+    await this.carteiroVem(saida, falas, recuar);
+    if (estado.marcos.bilhete) estado.marcos.carteiro = true;
+    this.carteiroVolta(saida);
+  }
+
+  /** Ela voltou com um pedaço novo: ele conta para onde ir agora. Com os três, a câmera mostra a casa dela. */
+  async carteiroGuia(saida) {
+    await this.carteiroVem(saida, this.recado(), false);
+    estado.marcos.guia = estado.fragmentos.length;
+    if (this.voltaPraCasa) await this.mostrarCasa();
+    this.carteiroVolta(saida);
+  }
+
+  /** A câmera passeia até a porta de casa, que está brilhando, e volta. */
+  async mostrarCasa() {
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    cam.pan(PORTA.x, PORTA.y - 20, 1600, 'Sine.easeInOut');
+    await this.esperar(1650);
+    efeito('chave');
+    await this.esperar(1500);
+    cam.pan(this.ela.x, this.ela.y - 8, 1100, 'Sine.easeInOut');
+    await this.esperar(1150);
+    cam.startFollow(this.ela, false, 1, 1, 0, 8);
+  }
+
+  acenderCasa() {
+    for (const [dy, raio, vai] of [[-14, 46, 1], [-30, 100, 0.55]]) {
+      const h = criarHalo(this, PORTA.x, PORTA.y + dy, raio, 0xffd75e).setDepth(9200).setAlpha(0.25);
+      this.tweens.add({ targets: h, alpha: vai, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    }
+  }
+
+  // ------------------------------------------------------------ seta dourada: para onde ir agora
+  criarSeta() {
+    const g = this.add.graphics();                       // desenhada apontando para a direita
+    g.fillStyle(0x7a4a3a).fillTriangle(-9, -12, -9, 12, 13, 0).fillStyle(0xffd75e).fillTriangle(-6, -7, -6, 7, 8, 0);
+    this.seta = this.add.container(0, 0, [g]).setDepth(9650);
+  }
+
+  destino() {
+    if (estado.marcos.final) return null;
+    if (!this.missaoPega) return estado.marcos.bilhete ? { x: this.carteiro.x, y: this.carteiro.y - 42, giro: 90 } : { x: PORTA.x - 15, y: PORTA.y - 40, giro: 90 };
+    if (this.voltaPraCasa) return { x: PORTA.x, y: PORTA.y - 44, giro: 90 };
+    return Object.values(SAIDAS).find((s) => s.mundo === proximoMundo());
+  }
+
+  moverSeta(tempo) {
+    const d = this.destino();
+    const perto = d && Phaser.Math.Distance.Between(this.ela.x, this.ela.y, d.x, d.y) < 40;
+    this.seta.setVisible(Boolean(d) && !perto && !this.emCena && !this.ui.ocupada);
+    if (!d) return;
+    const v = this.cameras.main.worldView;
+    const x = Phaser.Math.Clamp(d.x, v.x + 24, v.right - 24), y = Phaser.Math.Clamp(d.y, v.y + 48, v.bottom - 24);
+    const naTela = v.contains(d.x, d.y);                 // longe, fica na beirada da tela, apontando o rumo
+    const giro = naTela ? d.giro : Phaser.Math.RadToDeg(Math.atan2(d.y - this.ela.y, d.x - this.ela.x));
+    const vai = Math.sin(tempo / 220) * 4, r = Phaser.Math.DegToRad(giro);
+    this.seta.setPosition(x + Math.cos(r) * vai, y + Math.sin(r) * vai).setAngle(giro);
+  }
+
+  update(tempo, delta) {
+    super.update(tempo, delta);
+    if (this.seta && this.ui?.dialogo && !this.saindo) this.moverSeta(tempo);
+  }
+
+  /** Os três caminhos, na ordem da história. */
   saidas() {
     const t = TEXTOS.vila;
-    const vigiada = (rota, volta, seguir) => () => (this.missaoPega ? seguir() : this.carteiroImpede(rota, volta));
-    const OESTE = [[{ x: 200, y: 222 }], { x: 40, y: 0 }];
-    const NORTE = [[{ x: 276, y: 222 }, { x: 278, y: 156 }, { x: 312, y: 146 }], { x: 0, y: 36 }];
-    const LESTE = [[{ x: 262, y: 250 }, { x: 440, y: 248 }, { x: 470, y: 222 }], { x: -40, y: 0 }];
-    this.porta(0, 170, 14, 90, 'esquerda', vigiada(...OESTE, () => this.irPara('Pomar', 'leste')));
-    this.porta(260, 0, 110, 26, 'cima', vigiada(...NORTE, () => this.irPara('Estudio', 'sul')));
-    this.porta(626, 170, 14, 90, 'direita', vigiada(...LESTE, () => this.irPara('Academia', 'oeste')));
+    const vigiada = (saida, seguir) => () => (this.missaoPega && liberado(saida.mundo) ? seguir() : this.carteiroImpede(saida));
+    this.porta(0, 170, 14, 90, 'esquerda', vigiada(SAIDAS.oeste, () => this.irPara('Pomar', 'leste')));
+    this.porta(260, 0, 110, 26, 'cima', vigiada(SAIDAS.norte, () => this.irPara('Estudio', 'sul')));
+    this.porta(626, 170, 14, 90, 'direita', vigiada(SAIDAS.leste, () => this.irPara('Academia', 'oeste')));
     for (const [peca, x, y, conversa] of [['placaEsquerda', 44, 176, t.placaPomar], ['placa', 348, 46, t.placaEstudio], ['placaDireita', 580, 176, t.placaAcademia]]) {
       this.colocar(peca, x, y);
       this.interativo({ x: x + 8, y: y + 14, altura: 22, conversa });
